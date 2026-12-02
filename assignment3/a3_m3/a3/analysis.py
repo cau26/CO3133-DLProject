@@ -1,11 +1,14 @@
 """Paired errors, support and conflict, qualitative evidence and compute measurements."""
 
 from io import BytesIO
+import os
 import textwrap
 from time import perf_counter
 import numpy as np
 import pandas as pd
 from PIL import Image
+# Notebook kernels export an inline backend that this CLI environment lacks.
+os.environ["MPLBACKEND"] = "Agg"
 import matplotlib
 
 matplotlib.use("Agg")
