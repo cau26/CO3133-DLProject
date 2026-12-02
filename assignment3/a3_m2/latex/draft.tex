@@ -1,0 +1,100 @@
+\documentclass[twoside,final]{hcmut-report}
+\usepackage{xcolor}
+\usepackage{gensymb,textcomp}
+\usepackage{array,longtable,multirow,tabularx,booktabs}
+\usepackage{enumitem}
+\usepackage{caption,float}
+\usepackage[nameinlink]{cleveref}
+
+\coursename{Deep Learning and Its Applications (CO3133)}
+\reporttype{Assignment 3 -- M2 Draft}
+\title{Unimodal and Simple-Fusion Baselines for Image--Title Food Classification}
+\advisor{& Lê Thành Sách &}
+\stuname{%
+  & Trần Gia Lâm (Leader) & 2352670 \\
+  & Nguyễn Hữu Cầu & 2352129 \\
+}
+\reporttime{December 2026}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+\begin{document}
+\coverpage
+
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+We classify UPMC Food-101 recipe pages into 101 dishes from a photo and an English title. On frozen ConvNeXt-Tiny and DistilBERT features, the title-only head reaches \textbf{0.8326} test macro-F1 and the image-only head \textbf{0.6422}. Concatenation fusion reaches \textbf{0.8979}, \textbf{+6.53} points over the title model; parameter-free late averaging reaches 0.9087. Removing train--test image duplicates lowers the image model by 2.58 points but leaves the title and fusion models within 0.23 points. All values are means over seeds 42/43/44 from the locked run \texttt{full-a3b7e3cf4f4b94691e93} (commit \texttt{4ad9d5f}).
+
+\noindent\textit{Submission note:} the M2 deadline was 25 November 2026; these results were produced on 2 December 2026 and are submitted late.
+
+\section{Task and data}
+Each sample $(x_v, x_t, y)$ is a recipe-page image $x_v$, its title $x_t$ and a dish label $y \in \{1,\dots,101\}$; the model predicts $\hat y = \arg\max_k p_\theta(k \mid x_v, x_t)$.
+The M1 audit found 86,768 valid pairs (65,085 official train, 21,683 official test), no corrupt image and no empty title.
+The M1 split is reused unchanged: official train is divided into 52,068 training and 13,017 validation samples with \texttt{StratifiedGroupKFold}, grouped by exact (SHA-256) and near-duplicate (dHash $\le 3$) clusters, with zero train--validation overlap.
+The \emph{clean test} removes every official-test image with an exact or near-duplicate match in official train (training plus validation): 2,712 images are removed (1,161 exact, 2,498 near-duplicate, 947 both), leaving 18,971.
+
+\section{Models and training}
+Encoders are frozen and features cached once: torchvision ConvNeXt-Tiny (ImageNet-1K) with resize 256 and center crop 224 gives a 768-d pooled image vector; \texttt{distilbert-base-uncased} with \texttt{html.unescape}, maximum length 64 and masked mean pooling gives a 768-d title vector.
+
+\begin{table}[H]
+\centering
+\caption{Models evaluated in M2.}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{ID} & \textbf{Role} & \textbf{Architecture} \\
+\midrule
+\texttt{img\_mlp} & Unimodal A (image) & LN $\to$ Linear(768,512) $\to$ GELU $\to$ Dropout $\to$ Linear(512,101) \\
+\texttt{txt\_mlp} & Unimodal B (title) & same head on the title vector \\
+\texttt{concat\_mlp} & Simple fusion & $[\mathrm{LN}(v);\mathrm{LN}(t)]$ (1536) $\to$ Linear 512 $\to$ GELU $\to$ Dropout $\to$ Linear 101 \\
+\texttt{img/txt\_linear} & Reference & linear probe 768 $\to$ 101 \\
+\texttt{late\_avg} & Extra simple fusion & mean of the two unimodal softmax outputs, $\alpha=0.5$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All heads use AdamW (weight decay 0.05), batch 512, at most 30 epochs with a one-epoch warmup and cosine decay, label smoothing 0.1, and early stopping (patience 5) with checkpointing on validation macro-F1.
+Unimodal heads use lr $10^{-3}$ and dropout 0.3. For \texttt{concat\_mlp}, a grid over lr $\in\{10^{-3}, 3\times10^{-4}\}$ and dropout $\in\{0.3,0.5\}$ on validation (seed 42) selected lr $10^{-3}$, dropout 0.5.
+Title pooling was chosen on validation: mean pooling (0.8324 $\pm$ 0.0011) beats \texttt{[CLS]} (0.7782 $\pm$ 0.0019) by 5.42 points.
+Features were extracted on an NVIDIA L4 (79.3\,s, 24.7\,s and 34.8\,s for train, validation and test; peak 2.44\,GB); heads were trained and evaluated on a Tesla T4.
+
+\section{Results}
+The official test was scored once, after all selection decisions were locked on validation. Values are mean $\pm$ SD (ddof$=1$) over three seeds.
+
+\begin{table}[H]
+\centering
+\caption{Macro-F1 (primary) on validation ($n$=13,017), official test ($n$=21,683) and clean test ($n$=18,971), with test top-1 and top-5.}
+\label{tab:main}
+\small
+\begin{tabularx}{\linewidth}{l Y Y Y Y Y}
+\toprule
+\textbf{Model} & \textbf{Val F1} & \textbf{Test F1} & \textbf{Clean F1} & \textbf{Test top-1} & \textbf{Test top-5} \\
+\midrule
+\texttt{img\_linear} & .6058$\pm$.0016 & .6207$\pm$.0017 & .6074$\pm$.0012 & .6218$\pm$.0014 & .8249$\pm$.0008 \\
+\texttt{img\_mlp} & .6188$\pm$.0017 & \textbf{.6422}$\pm$.0007 & .6164$\pm$.0006 & .6419$\pm$.0007 & .8351$\pm$.0012 \\
+\texttt{txt\_linear} & .7987$\pm$.0003 & .7988$\pm$.0005 & .8012$\pm$.0004 & .7991$\pm$.0003 & .8695$\pm$.0001 \\
+\texttt{txt\_mlp} & .8324$\pm$.0011 & \textbf{.8326}$\pm$.0011 & .8328$\pm$.0012 & .8331$\pm$.0012 & .8895$\pm$.0009 \\
+\texttt{concat\_mlp} & .8923$\pm$.0004 & \textbf{.8979}$\pm$.0010 & .8956$\pm$.0012 & .8986$\pm$.0010 & .9634$\pm$.0003 \\
+\texttt{late\_avg} & .9069$\pm$.0013 & .9087$\pm$.0013 & .9048$\pm$.0014 & .9097$\pm$.0013 & .9711$\pm$.0006 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Preliminary findings}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The title dominates.} \texttt{txt\_mlp} exceeds \texttt{img\_mlp} by 19.04 points; 72.08\% of titles contain the class phrase (M1 EDA), while frozen ImageNet features separate fine-grained dishes poorly.
+\item \textbf{Fusion helps.} \texttt{concat\_mlp} beats \texttt{txt\_mlp} by 6.53 points on test and 6.27 on clean test, with seed SD $\le$ 0.0012. A paired significance test for this pair is planned for M3.
+\item \textbf{Duplicates inflate the image model.} From full to clean test, \texttt{img\_mlp} drops 2.58 points while \texttt{txt\_mlp} changes by $+0.02$ and \texttt{concat\_mlp} by $-0.23$.
+\item \textbf{Late averaging beats concatenation.} \texttt{late\_avg} exceeds \texttt{concat\_mlp} by 1.08 points on test, suggesting the concatenation head under-uses the image.
+\item \textbf{Concat fusion is fragile to a missing title.} Without the title, \texttt{concat\_mlp} reaches 0.5164 test macro-F1, 12.57 points below \texttt{img\_mlp}; without the image it reaches 0.8088, 2.38 below \texttt{txt\_mlp}.
+\end{enumerate}
+
+\section{Plan for M3 and deviations}
+M3 adds a Gated Multimodal Unit with exclusive modality dropout ($p=0.15$) and auxiliary unimodal losses, ablations without each component, paired tests (exact McNemar, bootstrap 95\% CI), support/conflict and subgroup analysis, a 50-error human taxonomy, and compute cost.
+M1 planned end-to-end fine-tuning and token-level cross-attention ($\sim$12 GPU-hours). With the remaining time we freeze the encoders and cache features, which allows three seeds per configuration; the gate replaces cross-attention, and end-to-end fine-tuning moves to future work.
+
+\section{Reproducibility and AI usage}
+Code: \texttt{assignment3/a3\_m3}, run with \texttt{run\_a3.py} in the stages \texttt{prepare}, \texttt{extract}, \texttt{train}, \texttt{evaluate} and \texttt{report}. Results: \texttt{assignment3/\allowbreak a3\_m2/\allowbreak results/}, whose \texttt{evaluation\_metrics.json} records commit, split hashes, seeds, GPU and versions; the SHA-256 of \texttt{metrics\_by\_seed.csv} matches its \texttt{table\_sha256}.
+
+\noindent\textbf{AI usage.} ChatGPT generated the \texttt{a3\_m3} pipeline code, tests and notebook (Phase 0) and drafted report text. Claude integrated the code, fixed the notebook plotting backend, verified the extraction and result tables, and drafted this report. Antigravity/Gemini supported the M1 EDA and proposal. The team ran the tests and the Colab experiments, checked every number against the output tables, and is responsible for the content.
+
+\end{document}

@@ -1,0 +1,126 @@
+{
+  "signature": "cc7f8440e11b4ed488a2",
+  "run_id": "full-a3b7e3cf4f4b94691e93",
+  "versions": {
+    "torch": "2.8.0+cu126",
+    "torchvision": "0.23.0+cu126",
+    "transformers": "4.56.2",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.7.1",
+    "Pillow": "11.3.0",
+    "huggingface-hub": "0.34.4",
+    "tokenizers": "0.22.0",
+    "safetensors": "0.6.2"
+  },
+  "git_commit": "4ad9d5f88e3052dd0d3af2c6112ef1f28e0c65e1",
+  "split_sha256": {
+    "train": "0a7e618b3654f724af413f20c6768f72b1c2697602fadaf674580cc9afafd2ba",
+    "val": "7b5dceb07eb86d83b700b7905160b9149de60deeeba773c5cdb3bc8e73f24428",
+    "test": "9d08deedee5bd7e62f1b17a12a1b477bdc59921fc8fd3e63be11d50ea0e66532"
+  },
+  "duplicate_tables_sha256": {
+    "exact_duplicate_images": "c031ac7e2d19b552bdcdb6d592790233d641d8f0884600a25c54087f25930b43",
+    "near_duplicate_candidates": "a9cf6a075ecd2454dd2b8dd0efa9df6925db03a89bead529a1984f6246e4ff4f"
+  },
+  "config": {
+    "dataset": "kkim0451/UPMC-Food101",
+    "archive": "UPMC-Food-101.zip",
+    "archive_bytes": 8268462033,
+    "archive_sha256": "bdd99f0b4dc807af6ec62c205d24b4667e7fafb5ad8bddcc0745507cf183e92c",
+    "dataset_revision": "a417bd8f3056ff3d49a207eae3956d7fc3abe350",
+    "vision": "ConvNeXt_Tiny_Weights.IMAGENET1K_V1",
+    "text": "distilbert/distilbert-base-uncased",
+    "text_revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+    "resize": 256,
+    "crop": 224,
+    "max_length": 64,
+    "feature_dim": 768,
+    "batch": 256,
+    "workers": 8,
+    "smoke_rows": 200
+  },
+  "splits": {
+    "train": {
+      "signature": "cc7f8440e11b4ed488a2",
+      "rows": 52068,
+      "files": {
+        "img_train.npy": "3c05491f8fdf2d2bda3a18cbb2be85e6912efae98cc5ea129a9bf11fc36ea88a",
+        "txt_cls_train.npy": "74d960efe4b56287da9a80a26e16a342e82116410380f87413cc2086545933dc",
+        "txt_mean_train.npy": "39c50e73d2fa1b01330e123e4eded573586a77d50422b743ee8d3159f8d5b24a",
+        "ids_train.csv": "06136f427cc012b47c23eb4edfcceaf87a83f289a69df082087c8d5e40aa2b61"
+      },
+      "shape": [
+        52068,
+        768
+      ],
+      "dtype": "float16",
+      "nonfinite_values": 0,
+      "seconds": 79.32709139299993,
+      "device": "NVIDIA L4",
+      "compute_precision": "fp16_autocast",
+      "batch": 256,
+      "workers": 8,
+      "peak_gpu_bytes": 2444096000,
+      "frozen_params": {
+        "image": 27820128,
+        "text": 66362880
+      }
+    },
+    "val": {
+      "signature": "cc7f8440e11b4ed488a2",
+      "rows": 13017,
+      "files": {
+        "img_val.npy": "d006c013f10761e54ac379db89680e08a30f0ed92d5a0f0b3ebc6c324fe70f25",
+        "txt_cls_val.npy": "43b041a34c70a4c285d6d980dea03294f1a522548127bd23d2175d7b513386b9",
+        "txt_mean_val.npy": "6ad6db4214ac48042004bf2362dd7f3a832949aaf686c0891f299541f97026bc",
+        "ids_val.csv": "282e508e644c7300c7c86b0900b9d20debeba05c240668960131385da1ab03da"
+      },
+      "shape": [
+        13017,
+        768
+      ],
+      "dtype": "float16",
+      "nonfinite_values": 0,
+      "seconds": 24.655079172000114,
+      "device": "NVIDIA L4",
+      "compute_precision": "fp16_autocast",
+      "batch": 256,
+      "workers": 8,
+      "peak_gpu_bytes": 2444620288,
+      "frozen_params": {
+        "image": 27820128,
+        "text": 66362880
+      }
+    },
+    "test": {
+      "signature": "cc7f8440e11b4ed488a2",
+      "rows": 21683,
+      "files": {
+        "img_test.npy": "6b751322576ca6eacd06340efb298e7f6dddb25a37eec4362183e9b0da3f6e06",
+        "txt_cls_test.npy": "ef9f1084af2416c0bcb5fb54f024b831f04d887bca311a58f913799f4a6c2acb",
+        "txt_mean_test.npy": "79bd31abeffb0c42b83c83a51e3213b4937276fb477236f5ba15c02461facffb",
+        "ids_test.csv": "c7133ff567347f3e30bdbb0a1f73467ccda5571ba08e49f28d2f7280ea8b4505"
+      },
+      "shape": [
+        21683,
+        768
+      ],
+      "dtype": "float16",
+      "nonfinite_values": 0,
+      "seconds": 34.81156230300007,
+      "device": "NVIDIA L4",
+      "compute_precision": "fp16_autocast",
+      "batch": 256,
+      "workers": 8,
+      "peak_gpu_bytes": 2444096000,
+      "frozen_params": {
+        "image": 27820128,
+        "text": 66362880
+      }
+    }
+  },
+  "feature_bytes": 399828096,
+  "cache_bytes": 419023845
+}
