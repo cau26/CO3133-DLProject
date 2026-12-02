@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.zip
+*.npy
+.cache/
+work/
+cache/
+outputs/**/private/
+outputs/**/predictions/
+.ipynb_checkpoints/
