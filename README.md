@@ -18,8 +18,8 @@ Course projects by Group G-M10, Semester 261, at Ho Chi Minh City University of 
 | Assignment | Task | Current status | Details |
 |---|---|---|---|
 | A1 | Fashion-MNIST classification and RGB extension | Five-model study, matched follow-up and recorded RGB audit completed | [Final](assignment1/a1_m2/assignment1-final.md) · [M1 archive](assignment1/a1_m1/assignment1.md) |
-| A2 | PASCAL VOC 2007 object detection | Preliminary EDA available; instructor approval not recorded | [Assignment 2](assignment2/a2_m1/assignment2.md) |
-| A3 | Multimodal learning | Task not selected; page is a template | [Assignment 3](assignment3/a3_m1/assignment3.md) |
+| A2 | PASCAL VOC 2007 object detection | Final report, slides and video submitted | [Final](assignment2/a2_m3/assignment2-final.md) · [M2 draft](assignment2/a2_m2/assignment2.md) · [M1 proposal](assignment2/a2_m1/assignment2.md) |
+| A3 | Image–title classification on UPMC Food-101 | M2 draft with unimodal and simple-fusion results; M3 final in progress | [M2 draft](assignment3/a3_m2/assignment3-draft.md) · [M1 proposal](assignment3/a3_m1/assignment3.md) |
 
 ## Assignment 1 - M2 Final
 
@@ -33,6 +33,21 @@ Course projects by Group G-M10, Semester 261, at Ho Chi Minh City University of 
 - [Presentation video (YouTube)](https://youtu.be/m3I-ePEPrRI) (Title: `CO3133-Semester-261 - Group G-M10 - Assignment 1`)
 
 The final study compares Linear, MLP, CNN, GRU and Transformer. The original official-test scores and the later checkpoint-selected validation results are reported separately. A matched follow-up adds 30 training runs and 90 checkpoint evaluations. The RGB extension retains both the earlier assessment and the prospectively locked 2,766-crop audit, including negative and uncertain findings.
+
+## Assignment 3 - Multimodal Learning
+
+**Task:** classify a recipe page into one of 101 dishes from its photo and English title (UPMC Food-101, 86,768 pairs).
+
+- [M2 draft](assignment3/a3_m2/assignment3-draft.md) · [Draft PDF](assignment3/a3_m2/G-M10_A3_Draft.pdf) · [Result tables](assignment3/a3_m2/results/)
+- [M1 dataset proposal](assignment3/a3_m1/assignment3.md) · [Proposal PDF](assignment3/a3_m1/G-M10_A3_Proposal.pdf)
+- [Experiment code](assignment3/a3_m3/) · [Colab notebook](assignment3/a3_m3/notebooks/A3_M3_Colab_Run.ipynb)
+
+## Assignment 2 - M3 Final
+
+- [Final study](assignment2/a2_m3/assignment2-final.md)
+- [Report PDF](assignment2/a2_m3/output/pdf/G-M10_A2_Report.pdf) · [Slides PDF](assignment2/a2_m3/output/presentation/G-M10_A2_Slides.pdf)
+- [Presentation video (YouTube)](https://youtu.be/OF_lVbQw9zg) (Title: `CO3133-Semester-261 - Group G-M10 - Assignment 2`)
+- [A2 AI usage](assignment2/a2_m3/AI_USAGE.md) · [M2 draft](assignment2/a2_m2/assignment2.md)
 
 ## Assignment 2 - M1 Dataset Proposal
 

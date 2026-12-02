@@ -1,0 +1,16 @@
+classes: 101
+hidden: 512
+seeds: [42, 43, 44]
+lr: 0.001
+weight_decay: 0.05
+dropout: 0.3
+batch: 512
+epochs: 30
+warmup_epochs: 1
+patience: 5
+label_smoothing: 0.1
+modality_dropout: 0.15
+aux_weight: 0.2
+grid_lr: [0.001, 0.0003]
+grid_dropout: [0.3, 0.5]
+bootstrap: 1000
