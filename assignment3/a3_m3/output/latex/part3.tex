@@ -1,0 +1,98 @@
+% Part 3. Numbers come from run full-a3b7e3cf4f4b94691e93 (commit 4ad9d5f):
+% results_main.csv, results_ablation.csv, metrics_by_seed.csv, significance.csv,
+% selection.json, hparam_grid.csv, a5_pool_val.csv. \Pending marks analysis-stage outputs.
+\providecommand{\Pending}[1]{\textcolor{red}{\textbf{[PENDING: #1]}}}
+\newcommand{\ms}[2]{.#1{\scriptsize$\pm$.#2}}
+
+\section{Results and interpretation}
+
+\subsection{Selection on validation}
+All selection used validation only. Masked mean pooling gave the text MLP a mean validation macro-F1 of 0.8324 against 0.7782 for \texttt{[CLS]} (A5, three seeds each), so every text input uses mean pooling.
+The seed-42 grid selected lr $10^{-3}$, dropout 0.5 for concatenation (0.8927; range 0.8855--0.8927 over the four settings) and lr $3\times10^{-4}$, dropout 0.5 for GMU (0.9138; range 0.9097--0.9138). The GMU optimum is shallow: three of four settings lie within 0.03 points.
+The plan, with checkpoint digests for all 27 final runs (9 models $\times$ 3 seeds), was locked before the single official-test evaluation (\texttt{evaluation\_lock.json}). Validation selected \texttt{gmu} as the best fusion and \texttt{txt\_mlp} as the best unimodal model.
+\Pending{selected epoch and validation curves, validation\_curves.png}
+
+\subsection{Main results}
+\begin{table}[htbp]\centering\small
+\caption{Macro-F1 (primary), top-1 and top-5 accuracy, mean $\pm$ SD (ddof$=1$) over seeds 42/43/44. Validation $n$=13,017; official test $n$=21,683; clean test $n$=18,971.}\label{tab:main3}
+\begin{tabular}{@{}lccccc@{}}\toprule
+ & Val & \multicolumn{3}{c}{Official test} & Clean test\\\cmidrule(lr){2-2}\cmidrule(lr){3-5}\cmidrule(l){6-6}
+Model & Macro-F1 & Macro-F1 & Top-1 & Top-5 & Macro-F1\\\midrule
+\texttt{img\_linear} & \ms{6058}{0016} & \ms{6207}{0017} & \ms{6218}{0014} & \ms{8249}{0008} & \ms{6074}{0012}\\
+\texttt{img\_mlp} & \ms{6188}{0017} & \ms{6422}{0007} & \ms{6419}{0007} & \ms{8351}{0012} & \ms{6164}{0006}\\
+\texttt{txt\_linear} & \ms{7987}{0003} & \ms{7988}{0005} & \ms{7991}{0003} & \ms{8695}{0001} & \ms{8012}{0004}\\
+\texttt{txt\_mlp} & \ms{8324}{0011} & \ms{8326}{0011} & \ms{8331}{0012} & \ms{8895}{0009} & \ms{8328}{0012}\\\midrule
+\texttt{late\_avg} & \ms{9069}{0013} & \ms{9087}{0013} & \ms{9097}{0013} & \ms{9711}{0006} & \ms{9048}{0014}\\
+\texttt{concat\_mlp} & \ms{8923}{0004} & \ms{8979}{0010} & \ms{8986}{0010} & \ms{9634}{0003} & \ms{8956}{0012}\\
+\texttt{gmu} & \textbf{\ms{9140}{0003}} & \textbf{\ms{9188}{0015}} & \textbf{\ms{9197}{0016}} & \textbf{\ms{9718}{0006}} & \textbf{\ms{9172}{0016}}\\\bottomrule
+\end{tabular}\end{table}
+
+GMU is the best model on every split and metric. The ordering GMU $>$ late averaging $>$ concatenation $>$ text MLP $>$ image MLP holds for each seed on validation, official test and clean test.
+
+\paragraph{Duplicates.} From full to clean test, \texttt{img\_mlp} loses 2.58 points and \texttt{img\_linear} 1.33, while \texttt{txt\_mlp} gains 0.02 and GMU loses 0.16. Train--test image duplicates inflate image-only scores; the fusion conclusions do not depend on them.
+
+\subsection{Unimodal versus multimodal}
+The title alone is far stronger than the image alone: \texttt{txt\_mlp} exceeds \texttt{img\_mlp} by 19.04 points of test macro-F1. Frozen ImageNet features separate visually similar dishes poorly, whereas 72.08\% of titles name the class.
+Fusion still adds substantial information. Against the best unimodal model, GMU gains \textbf{8.62 $\pm$ 0.23} points on official test and 8.44 $\pm$ 0.24 on clean test (per-seed differences +8.40, +8.60, +8.87). Against concatenation it gains \textbf{2.09 $\pm$ 0.11} (test) and 2.16 $\pm$ 0.13 (clean), positive for every seed.
+Parameter-free late averaging beats concatenation by 1.08 points: the concatenation head under-uses the image once the title is informative, and averaging two independently trained experts avoids that. GMU beats late averaging by 1.01 $\pm$ 0.29 points on test.
+
+\subsection{Statistical significance}
+\begin{table}[htbp]\centering\small
+\caption{Seed-42 paired comparisons on official test ($n$=21,683): exact McNemar test on per-example correctness and paired bootstrap (1,000 resamples) of the macro-F1 difference.}\label{tab:sig}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccc@{}}\toprule
+Comparison & Only cand.\ correct & Only ref.\ correct & McNemar $p$ & $\Delta$F1 [95\% CI] (points)\\\midrule
+GMU vs.\ concatenation & 713 & 283 & $2.0\times10^{-43}$ & +1.98 [+1.71, +2.27]\\
+GMU vs.\ \texttt{txt\_mlp} & 2,089 & 264 & $<10^{-300}$ & +8.40 [+8.01, +8.83]\\\bottomrule
+\end{tabular}}\end{table}
+Both intervals exclude zero. GMU corrects 2.5 concatenation errors for each one it introduces, and 7.9 title-model errors for each new one.
+
+\subsection{Ablations (A1--A3, A5)}
+\begin{table}[htbp]\centering\small
+\caption{GMU ablations, paired inputs. $\Delta$ = GMU minus variant in macro-F1 points, mean $\pm$ SD of per-seed differences. Parameters include the auxiliary classifiers.}\label{tab:abl}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrccccc@{}}\toprule
+Variant & Params & Val F1 & Test F1 & $\Delta$ val & $\Delta$ test & $\Delta$ clean\\\midrule
+\texttt{gmu} (full) & 1,733,935 & \ms{9140}{0003} & \ms{9188}{0015} & -- & -- & --\\
+A1 no modality dropout & 1,733,935 & \ms{9073}{0006} & \ms{9128}{0005} & +0.68$\pm$0.04 & +0.60$\pm$0.20 & +0.63$\pm$0.21\\
+A2 no auxiliary loss & 1,733,935 & \ms{9136}{0015} & \ms{9171}{0022} & +0.04$\pm$0.14 & +0.18$\pm$0.33 & +0.18$\pm$0.35\\
+A3 no gate ($h_v+h_t$) & 1,209,135 & \ms{9070}{0013} & \ms{9126}{0006} & +0.70$\pm$0.11 & +0.62$\pm$0.10 & +0.68$\pm$0.09\\\bottomrule
+\end{tabular}}\end{table}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Modality dropout (A1)} helps on paired inputs: +0.60 points on test, positive for every seed. It acts as a regularizer even when no input is missing.
+\item \textbf{The gate (A3)} adds 0.62 points (every seed positive). Removing it also removes 524,800 parameters, so A3 measures the gate together with its capacity.
+\item \textbf{Auxiliary losses (A2)} show no reliable effect: the per-seed differences change sign ($-0.08$, $+0.07$, $+0.54$ on test).
+\item \textbf{Text pooling (A5)} matters most: mean pooling beats \texttt{[CLS]} by 5.42 validation points for the frozen encoder.
+\end{itemize}
+Even without the gate, the two-branch design (projection, dropout, auxiliary heads) reaches 0.9126, 1.47 points above concatenation. Part of the GMU advantage therefore comes from separate per-modality projections rather than from gating alone.
+
+\subsection{Missing-modality robustness (A4)}
+\begin{table}[htbp]\centering\small
+\caption{Official-test macro-F1 with one input removed at test time (clean test in parentheses). Drop = paired minus missing, per seed, in points.}\label{tab:miss}
+\begin{tabular}{@{}lccccc@{}}\toprule
+Model & Paired & Image removed & Drop & Title removed & Drop\\\midrule
+\texttt{concat\_mlp} & .8979 & .8088 (.8104) & 8.91$\pm$0.21 & .5164 (.5051) & 38.15$\pm$0.51\\
+\texttt{gmu} & .9188 & .8260 (.8274) & 9.29$\pm$0.17 & .6203 (.6029) & 29.85$\pm$0.25\\\midrule
+Specialist & -- & \texttt{txt\_mlp} .8326 & -- & \texttt{img\_mlp} .6422 & --\\\bottomrule
+\end{tabular}\end{table}
+Without the title, concatenation collapses to 0.5164, 12.57 points below the image specialist; GMU keeps 0.6203, 10.39 points above concatenation and 2.18 below \texttt{img\_mlp}. Without the image, both models fall by about 9 points and GMU stays 0.67 below \texttt{txt\_mlp}. One GMU checkpoint therefore serves paired, title-only and image-only inputs at close to specialist accuracy. A4 compares complete systems; because the no-dropout variant was not evaluated with missing inputs, this robustness is not attributed to modality dropout alone.
+
+\subsection{Compute cost}
+Frozen encoders hold 94.2M parameters (ConvNeXt-Tiny 27.8M, DistilBERT 66.4M); the heads add 0.08M--1.73M. Feature extraction for all 86,768 pairs took 138.8\,s on an L4 (peak 2.44\,GB), after which each head trains on cached features only.
+\Pending{head training time, checkpoint size, latency CPU batch 1 and GPU batch 1/64 (compute\_cost.csv, latency.csv, f1\_latency\_params.png)}
+
+\subsection{Modality interaction: support versus conflict}
+\Pending{four correctness groups with fusion accuracy and mean gate (support\_conflict.csv); strong-conflict decisions (strong\_conflict.csv); support.png, conflict\_corrected.png}
+
+\subsection{Error analysis}
+\Pending{subgroups (subgroups.csv), per-class F1 (top\_bottom\_f1.csv), confusion pairs (confusion\_pairs.csv, confusion.png), human error taxonomy (human\_error\_frequency.csv), gmu\_errors.png}
+
+\subsection{Discussion}
+Three findings replicate across seeds and both test sets. First, the title carries most of the signal, but the image adds 8.6 points on top of it, so the task is genuinely multimodal. Second, how the modalities are combined matters as much as whether they are combined: concatenation of normalized features recovers 6.5 points, late averaging 7.6 and GMU 8.6. Third, GMU tolerates a missing title far better than concatenation (29.9 versus 38.2 points lost), which matters for listings without usable text. GMU also has about twice the parameters of concatenation; the gate-free ablation shows that per-modality projections account for roughly two thirds of the gap.
+
+\subsection{Limitations}
+The benchmark covers English recipe pages and a fixed 101-dish taxonomy; class names in titles make text unusually informative, and transfer to merchant listings needs separate data. Encoders are frozen and pooled, so patch--token correspondences are lost and the image model is weak. Duplicate filtering uses one dHash threshold. Simulated erasure differs from a misleading title. Seed-42 bootstrap intervals treat examples as independent, which can be optimistic for related recipes.
+
+\subsection{Conclusion and future work}
+A gated two-branch head on frozen ConvNeXt-Tiny and DistilBERT features reaches 0.9188 macro-F1 on UPMC Food-101 (0.9172 on duplicate-free test), 8.6 points above the best single modality and 2.1 above concatenation, with significantly fewer errors (McNemar $p=2\times10^{-43}$). Modality dropout and the gate each add about 0.6 points; auxiliary losses add none. Next steps are end-to-end fine-tuning of the image encoder, token-level cross-attention, and evaluation on noisy merchant titles.
+
+\subsection{AI usage disclosure}
+ChatGPT generated the \texttt{a3\_m3} pipeline code, tests and Colab notebook and drafted report, slide and script text. Claude integrated the code into the repository, fixed the notebook plotting backend, verified the feature and result receipts, and filled this report from the output tables. Antigravity/Gemini supported the M1 EDA notebook and proposal. The team ran all tests and experiments, reviewed every AI-assisted section, checked each number against the recorded tables, and is responsible for the submitted work. Details per tool are in \texttt{assignment3/a3\_m3/AI\_USAGE.md}.
