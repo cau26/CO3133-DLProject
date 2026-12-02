@@ -1,0 +1,15 @@
+dataset: kkim0451/UPMC-Food101
+archive: UPMC-Food-101.zip
+archive_bytes: 8268462033
+archive_sha256: bdd99f0b4dc807af6ec62c205d24b4667e7fafb5ad8bddcc0745507cf183e92c
+dataset_revision: a417bd8f3056ff3d49a207eae3956d7fc3abe350
+vision: ConvNeXt_Tiny_Weights.IMAGENET1K_V1
+text: distilbert/distilbert-base-uncased
+text_revision: 12040accade4e8a0f71eabdb258fecc2e7e948be
+resize: 256
+crop: 224
+max_length: 64
+feature_dim: 768
+batch: 256
+workers: 8
+smoke_rows: 200
