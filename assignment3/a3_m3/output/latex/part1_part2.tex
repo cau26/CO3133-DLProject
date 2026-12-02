@@ -1,0 +1,105 @@
+% Input after \begin{document}. Preamble packages: amsmath, graphicx, tikz, tabularx, booktabs.
+% Set \AthreeFigRoot to the M1 EDA figures directory, relative to the main TeX file.
+\providecommand{\AthreeFigRoot}{../../../a3_m1/outputs/a3_eda/figures}
+\newcommand{\AthreePanel}[2]{\begin{minipage}[t]{.47\linewidth}\centering
+\IfFileExists{\AthreeFigRoot/#1}{\includegraphics[width=\linewidth,height=.21\textheight,keepaspectratio]{\AthreeFigRoot/#1}}{\fbox{\parbox[c][1.3cm][c]{.86\linewidth}{\centering Draft figure\\\texttt{\detokenize{#1}}}}}\par\small #2\end{minipage}}
+\section{Problem and data}
+A listing can show a dish more precisely than its title describes it. The reverse also occurs when two dishes look alike but their names differ. We ask whether a classifier that receives both signals improves macro-F1 over the strongest single-input classifier, and how that comparison changes when a signal disappears. Menu categorization illustrates the task. The evaluation uses recipe pages, so transferring the findings to merchant listings requires a separate test.
+\subsection{Prediction unit and corpus}
+Each observation is one recipe-page image $x_v$, its English title $x_t$, and one category $y$ among 101 dishes. The model predicts $\hat y=\arg\max_{k}p_\theta(k\mid x_v,x_t)$. A category names a dish. Ingredient quantities, portion sizes and nutrient values have no labels here.
+
+Wang et al.\ introduced UPMC Food-101 for multimodal recipe recognition~\cite{wang2015recipe}. We use the archive \texttt{UPMC-Food-101.zip} from the mirror \texttt{kkim0451/UPMC-Food101} (8,268,462,033 bytes). All counts below refer to the project's audit of this archive. The audit finds 86,768 valid pairs, with 65,085 in official training and 21,683 in official test. The audit reports zero corrupt images, zero non-RGB images and zero empty titles. The observed rate of an absent paired input is therefore zero. A present title can still convey little information.
+
+\subsection{What the modalities reveal}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Observation & Project EDA and experimental implication\\\midrule
+Image size & Width min/median/p90/max is 120/500/1,039/2,000 pixels. Height is 120/399/779/2,960 pixels. Resizing by the shorter side preserves aspect ratio before the center crop, which can discard peripheral food.\\
+Titles & Word-count min/p10/median/mean/p90/max is 0/4/7/7.50/12/155. The minimum counts words under the EDA rule. Empty-title checks inspect the stripped string. The two fields measure different properties.\\
+Pair quality & The audit counts 60,657 unique titles and 235 occurrences of \texttt{\#NAME?}. HTML entities occur in 14.62\% of titles. The annotated class name appears verbatim in 72.08\% and is absent in 27.92\%. We evaluate those subgroups separately.\\
+Class coverage & Class sizes range from 703 (\texttt{peking\_duck}) to 950 (\texttt{macaroni\_and\_cheese}). Macro-F1 gives each category equal weight.\\\bottomrule
+\end{tabularx}\end{center}
+
+\begin{figure}[htbp]\centering
+\AthreePanel{class_distribution.png}{Counts by dish category.}\hfill\AthreePanel{text_length_distribution.png}{Distribution of title lengths.}\par\medskip
+\AthreePanel{image_dimensions.png}{Image dimensions before preprocessing.}\hfill\AthreePanel{modality_quality_summary.png}{Paired-input quality indicators.}
+\caption{M1 audit of the two input modalities.}\end{figure}
+\begin{figure}[htbp]\centering
+\AthreePanel{sample_pairs_preview.png}{Paired image, title and category.}\hfill\AthreePanel{near_duplicate_preview.png}{Candidate visual matches flagged by dHash.}
+\caption{Original examples and potential duplication in the M1 audit.}\end{figure}
+
+\subsection{Partitioning and duplicate control}
+The M1 manifest groups recipe IDs using connected components of exact image matches (SHA-256) and candidate near-matches (dHash Hamming distance at most 3). The audit lists 2,491 exact-match groups and 11,698 candidate near-match pairs. These totals use different counting units. The stored five-fold stratified group split (seed 42) partitions official training into 52,068 training pairs and 13,017 validation pairs. The per-class validation share ranges from 19.85\% to 20.12\%. There are zero cross-partition exact or near-duplicate matches between training and validation. The pipeline reads the original CSVs for every run.
+
+Official test retains its original 21,683 observations. The clean subset removes test images matching \emph{any} official-training image, including images allocated to validation. The audit finds 1,161 test images with an exact match and 2,498 with a near-match. Their union contains 2,712 unique test images, leaving 18,971. Both test scores reuse the same stored predictions for any given condition. The gap between them also reflects changes in sample composition.
+
+\begin{figure}[htbp]\centering\AthreePanel{split_class_prevalence.png}{Per-class prevalence across the fixed partitions.}\caption{Class balance after grouping related images.}\end{figure}
+
+\subsection{Alignment and model inputs}
+Metadata joins use $(\mathrm{official\ split},\mathrm{id})$ because an ID can recur in the other official partition. Both training and validation use the official-training namespace. The loader checks one-to-one cardinality, category agreement and nonempty cleaned titles. Images are decoded as RGB, resized on the shorter side to 256 pixels, center-cropped to $224\times224$ and normalized with ImageNet channel statistics. Titles are HTML-decoded and stripped. DistilBERT tokenization truncates at 64 tokens and pads to the longest sequence in a batch. The binary attention mask excludes padding from the average.
+
+For a batch of size $B$, the image tensor has shape $[B,3,224,224]$. Token IDs and their mask both have shape $[B,L]$ with $L\le64$. Image, CLS and masked-mean features each have shape $[B,768]$ and are stored in fp16. A row of each feature array corresponds to the same row of its split's identifier CSV. The extraction receipts record the stored shapes $[52{,}068,768]$, $[13{,}017,768]$ and $[21{,}683,768]$ for each of the three feature arrays, with zero non-finite values.
+
+\section{Methodology}
+\subsection{Paired features and prediction heads}
+The image encoder is a frozen ImageNet-1K ConvNeXt-Tiny~\cite{liu2022convnext}. Replacing its last classifier linear layer with the identity preserves the normalized, pooled 768-dimensional representation. The frozen English DistilBERT backbone~\cite{sanh2019distilbert} yields a 768-dimensional CLS vector and a masked mean of the final hidden sequence. Pooling is selected on validation. Both encoders run in evaluation mode. Feature extraction occurs once per split and records row order, dimensions, checksums, timing and device.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.235\linewidth,y=1.25cm,every node/.style={draw,rounded corners,align=center,text width=.19\linewidth,minimum height=.9cm,font=\small},every edge/.style={draw,->}]
+\node (raw) at (0,2){Raw image\\and title}; \node (pre) at (1,2){Preprocess\\and align}; \node (load) at (2,2){Paired\\data loader};
+\node (enc) at (3,2){Frozen image and text encoders}; \node (cache) at (3,1){Ordered\\feature cache};
+\node (fus) at (2,1){Probe or\\fusion head}; \node (loss) at (1,1){Training loss}; \node (opt) at (0,1){AdamW\\head update};
+\node (ck) at (2,0){Validation-selected checkpoint}; \node (pred) at (3,0){Predictions}; \node (eval) at (3,-1){Evaluation};
+\path (raw) edge (pre) (pre) edge (load) (load) edge (enc) (enc) edge (cache) (cache) edge (fus) (fus) edge (loss) (loss) edge (opt) (fus) edge (ck) (ck) edge (pred) (pred) edge (eval);
+\draw[->] (opt.south) -- ++(0,-.4) -| (fus.south west);
+\end{tikzpicture}\caption{Encoder extraction and head training are separate. Validation chooses a saved head before test inference.}\end{figure}
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Head & Inputs and operations\\\midrule
+Image/text linear & One 768-vector, then an affine map to 101 logits.\\
+Image/text MLP & One vector, LayerNorm, linear $768\to512$, GELU, dropout and linear $512\to101$. Each model uses its own modality.\\
+Late average & Arithmetic mean of image-MLP and text-MLP softmax probabilities. Both weights are 0.5. The heads retain their unimodal training objectives.\\
+Concatenation & Normalize each modality separately, concatenate to 1,536 dimensions, then apply linear $1536\to512$, GELU, dropout and linear $512\to101$.\\
+GMU & Independently project and normalize both branches, apply a learned feature-wise gate and classify the fused vector. The training objective also supervises the two branch projections.\\\bottomrule
+\end{tabularx}\end{center}
+
+For image vector $v$ and text vector $t$, the GMU-inspired head~\cite{arevalo2017gmu} uses the following operations (affine biases implicit).
+\begin{align*}
+h_v&=\mathrm{GELU}(\mathrm{LN}(W_vv)),\quad h_t=\mathrm{GELU}(\mathrm{LN}(W_tt)),\\
+z&=\sigma(W_z[h_v;h_t]),\quad h=z\odot h_v+(1-z)\odot h_t .
+\end{align*}
+The hidden vectors and $z$ each have 512 dimensions. A 512-to-512 affine layer, GELU, dropout and a final 101-way projection produce the fused logits. Two linear auxiliary classifiers operate on $h_v$ and $h_t$. With smoothed cross-entropy $\ell$, GMU minimizes $\ell_{\rm fused}+0.2\ell_v+0.2\ell_t$. The other trainable baselines use a single classification loss. Gates describe hidden-coordinate mixing; a mean gate value alone does not establish which modality caused a decision.
+
+During GMU training, one draw per example selects missing image with probability 0.15, missing title with probability 0.15 or a complete pair otherwise. A learned vector replaces the selected input before projection. At evaluation, the same learned vector implements the corresponding missing-input condition. Concatenation instead replaces the raw missing feature with zeros before LayerNorm. Single-input probes consume only their designated modality. The missing-input experiment covers concatenation and GMU.
+
+\subsection{Optimization and selection}
+AdamW trains heads using batch size 512, weight decay 0.05, default learning rate $10^{-3}$, default head dropout 0.3 and label smoothing 0.1. Learning rate warms up for one epoch and then follows cosine decay. The limit is 30 epochs. Five successive epochs without improved validation macro-F1 trigger early stopping. The best validation checkpoint is retained. CUDA runs use mixed precision. The protocol uses seeds 42, 43 and 44.
+
+A5 compares CLS and masked mean with the text MLP over all three seeds. Mean validation macro-F1 chooses the representation. A seed-42 grid compares learning rates $\{10^{-3},3\!\times\!10^{-4}\}$ and dropout probabilities $\{0.3,0.5\}$ separately for concatenation and GMU. Each GMU ablation inherits the selected GMU settings. The plan records the selected pooling, configuration, seed and checkpoint digest before official-test evaluation. Each final seed/model/condition yields one prediction set. The clean subset, results tables and figures reuse it.
+
+Features were extracted on an NVIDIA L4 with CUDA fp16 autocast, batch size 256 and eight workers. Split extraction times were 79.3, 24.7 and 34.8 seconds in train/validation/test order. These time the extraction loop, excluding model setup and final cache copying. Peak allocated GPU memory was 2.44\,GB ($2.44\times10^9$ bytes). The nine feature arrays occupy 399,828,096 bytes (381.3\,MiB) including \texttt{.npy} headers; with the identifier manifests the persisted cache is 419,023,845 bytes (399.6\,MiB). Head training and evaluation ran on a Tesla T4. The software environment is Python 3.13, torch 2.8.0+cu126, torchvision 0.23.0, transformers 4.56.2, NumPy 2.2.6, pandas 2.2.3 and scikit-learn 1.7.1.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Parameter group & Count and evidence\\\midrule
+Frozen image encoder & 27,820,128 (final affine classifier removed)\\
+Frozen text encoder & 66,362,880 (DistilBERT backbone)\\
+Trainable heads & linear probe 77,669; unimodal MLP 447,077; concatenation 841,829; GMU 1,733,935 (103,626 in the auxiliary classifiers, unused at inference); GMU without gate 1,209,135. Late averaging reuses the two unimodal MLPs.\\\bottomrule
+\end{tabularx}\end{center}
+Project code implements the paired join, duplicate filtering, cache receipts, head architectures, training loop, selection, statistical comparisons and analysis. PyTorch supplies tensors, layers, optimization and AMP. Torchvision and Transformers supply the encoders and preprocessing tools. NumPy and pandas serve arrays and tables, scikit-learn computes class-wise summaries, SciPy supplies the exact binomial test, and Matplotlib draws the figures.
+
+\subsection{Experimental design}
+The primary metric is macro-F1 over all 101 categories (undefined class F1 set to zero). Top-1 and top-5 accuracy supplement it. Report means and sample standard deviations across seeds. For seed 42, compare paired correctness using exact McNemar testing~\cite{mcnemar1947} and paired percentile bootstrap intervals for the macro-F1 difference (1,000 example resamples). Seed variability and sample-resampling uncertainty answer different questions.
+
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+ID & Hypothesis and changed factor & Held fixed & Metric and decision criterion\\\midrule
+E1 & Access to both modalities improves prediction. Compare best fusion with best unimodal, both selected on validation. & Split, encoders, label map and seeds. & Compare paired clean and full test macro-F1 differences; state their signs and the seed-42 full-test interval.\\
+E2 & Adaptive fusion improves over concatenation. Compare the complete GMU package with concatenation. & Same feature cache, grid budget and seeds. & Summarize three-seed differences and the seed-42 paired interval. Attribute specific mechanisms only via ablations.\\
+A1 & Modality dropout regularizes paired classification. Remove dropout on entire modalities. & Other GMU settings. & Compare paired macro-F1. A missing-input benefit of dropout alone needs missing-input predictions for this ablation.\\
+A2 & Branch supervision aids fusion. Remove both auxiliary loss terms. & Gate, modality dropout, inputs and seeds. & Compare paired macro-F1 differences across seeds.\\
+A3 & Learned mixing helps. Replace the gate by $h_v+h_t$. & Branch width, auxiliary objective and dropout. & Compare paired macro-F1; capacity also changes when gate parameters are removed.\\
+A4 & GMU preserves more performance under a missing modality. Remove one input at a time. & Same final head, seed, rows and labels within each condition. & Compare each model's paired-to-missing macro-F1 drop, separately by missing input.\\
+A5 & Pooling changes text usefulness. Compare CLS with masked mean. & Text MLP, train/validation data, seeds and optimization. & Select the higher mean validation macro-F1 and report both settings.\\\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{Deviations from the M1 proposal}
+M1 budgeted approximately 12 GPU-hours for end-to-end fine-tuning and token/patch cross-attention. Under the revised time budget the encoders remain frozen, and all heads share cached pooled features. Feature-level gated fusion replaces cross-attention. This permits repeated head comparisons across seeds while limiting the conclusions to pooled representations. End-to-end fine-tuning and token-level fusion remain future experiments.

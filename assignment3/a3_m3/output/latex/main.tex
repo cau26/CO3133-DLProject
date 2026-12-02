@@ -1,0 +1,38 @@
+\documentclass[twoside,final]{hcmut-report}
+\usepackage{gensymb,textcomp,xcolor}
+\usepackage{array,longtable,multirow,tabularx,booktabs}
+\usepackage{enumitem}
+\usepackage{caption,float}
+\usepackage{tikz}
+\usepackage[nameinlink]{cleveref}
+
+\coursename{Deep Learning and Its Applications (CO3133)}
+\reporttype{Assignment 3 -- M3 Final Report}
+\title{Gated Image--Title Fusion for Food Classification on UPMC Food-101}
+\advisor{& Lê Thành Sách &}
+\stuname{%
+  & Trần Gia Lâm (Leader) & 2352670 \\
+  & Nguyễn Hữu Cầu & 2352129 \\
+}
+\reporttime{December 2026}
+\setlength{\emergencystretch}{3em}
+\newcommand{\AthreeFigRoot}{../../../a3_m1/outputs/a3_eda/figures}
+
+\begin{document}
+\coverpage
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+We classify UPMC Food-101 recipe pages into 101 dishes from a photo and its English title. On frozen ConvNeXt-Tiny and DistilBERT features, a title-only head reaches 0.8326 test macro-F1 and an image-only head 0.6422. A Gated Multimodal Unit with exclusive modality dropout reaches \textbf{0.9188} (0.9172 on a duplicate-free test subset), \textbf{8.62} points above the title model and \textbf{2.09} above concatenation fusion, with all three seeds agreeing and McNemar $p=2\times10^{-43}$ against concatenation. Without the title, concatenation falls to 0.5164 while the gated model keeps 0.6203. Ablations show that modality dropout and the gate each add about 0.6 points, while auxiliary losses add no reliable gain. All numbers come from one locked run whose official test was scored once.
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\input{part1_part2}
+\input{part3}
+
+\clearpage
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}
