@@ -1,39 +1,80 @@
-# Kịch bản video A3 · 11 phút
+# Kịch bản video A3 (10–11 phút)
 
-Người A và Người B là ký hiệu dùng trong bản bàn giao. Khi chuẩn bị bản nộp, nhóm tự điền danh tính và tiêu đề theo quy định trong repo riêng. Dạng tiêu đề là `<mã môn>-Semester-<học kỳ> - Group <mã nhóm> - Assignment 3`. Mỗi người có 5 phút 30 giây. Các đoạn dưới là lời dẫn và thao tác để nói tự nhiên; phần chỉ trên hình cũng nằm trong thời lượng.
+**Tiêu đề YouTube:** `CO3133-Semester-261 - Group G-M10 - Assignment 3` · Visibility: Public hoặc Unlisted
+**Slide:** `output/presentation/G-M10_A3_Slides.pdf` (12 slide). Không đọc nguyên văn slide; nói theo ý dưới đây.
 
-## Người A · 0:00–5:30
+| Slide | Người nói | Thời lượng |
+|---|---|---|
+| 1–6 | Trần Gia Lâm | ~5 phút |
+| 7–12 | Nguyễn Hữu Cầu | ~5 phút |
 
-**0:00–0:40 · Đặt câu hỏi.** Mở hình một món và che phần title. “Nếu chỉ thấy ảnh này, bạn sẽ xếp nó vào danh mục nào?” Dừng để người xem nhìn, rồi mở title. “Thêm vài chữ có thể làm đáp án rõ hơn. Nhưng nếu title chỉ là tên website, hoặc gợi nhầm món, liệu thêm text có còn giúp?” Giới thiệu đầu ra là một nhãn món, và hẹn quay lại câu hỏi khi có kết quả của từng nhánh.
+---
 
-**0:40–1:20 · Một mẫu nghĩa là gì.** Chỉ lần lượt vào ảnh, title tiếng Anh và nhãn gốc của cùng một trang công thức. Bộ dữ liệu nhóm dùng có 86.768 cặp thuộc 101 lớp. Giải thích một listing trên ứng dụng giao đồ ăn cũng có hai đầu vào tương tự. Khi nói về kết quả, giữ đúng phạm vi dữ liệu trang công thức. Chưa có phép đo nào ở đây cho biết mô hình chạy tốt đến đâu trên menu tiếng Việt.
+### Slide 1 – Mở đầu (Lâm, 20s)
+Xin chào thầy, nhóm G-M10 gồm Trần Gia Lâm và Nguyễn Hữu Cầu. Assignment 3 của nhóm là phân loại món ăn từ **ảnh và tiêu đề** trên bộ UPMC Food-101.
 
-**1:20–2:00 · Vì sao phải xem kỹ title.** Chỉ vào hai ví dụ từ EDA, một title có tên món và một title thiếu manh mối. Khoảng 72,08% title chứa tên lớp dưới dạng chuỗi ký tự. Một mô hình đọc title có thể đúng ngay cả khi hai ảnh rất khó phân biệt. Đọc chuỗi `#NAME?` trên slide và giải thích: trường text có dữ liệu nhưng câu chữ có thể vô ích. Đây là lý do nhóm tách subgroup, thay vì nhìn một con số tổng.
+### Slide 2 – Bài toán (Lâm, 40s)
+- Mỗi mẫu là một trang công thức: một ảnh, một title tiếng Anh, nhãn là 1 trong 101 món.
+- Bài toán giống việc phân loại listing trên ứng dụng giao đồ ăn hay sàn thương mại điện tử: có ảnh và tên sản phẩm, cần gán danh mục.
+- Bốn câu hỏi: modality nào mạnh hơn, fusion có giúp không, fusion kiểu nào tốt nhất, và chuyện gì xảy ra khi thiếu một input.
+- Metric chính là **macro-F1** trên 101 lớp.
 
-**2:00–2:45 · Hai tập test trả lời hai câu hỏi.** Bắt đầu từ official train. Nhóm giữ các ảnh trùng hoặc gần trùng trong cùng nhóm khi chia train và validation. Chỉ vào hai ảnh gần giống trong hình EDA và giải thích SHA-256 bắt bản giống hệt còn dHash đánh dấu ứng viên giống về hình ảnh. Official test có 21.683 mẫu. Khi loại các ảnh test khớp với official train, còn 18.971 mẫu. Hai bộ tiêu chí có giao nhau, nên một ảnh chỉ bị loại một lần. Khi báo cáo hai điểm này, nhóm dùng lại cùng bộ dự đoán.
+### Slide 3 – Dữ liệu (Lâm, 50s)
+- 86,768 cặp hợp lệ, không ảnh lỗi, không title rỗng.
+- Split: train 52,068, val 13,017, chia theo nhóm ảnh trùng nên **train và val không trùng ảnh nào**; test chính thức 21,683.
+- Điểm đáng chú ý: **72% title chứa sẵn tên món**, nhưng phần còn lại thường chỉ là tên blog như "Recipes" hay "Indian Recipes on Pinterest".
+- Test chính thức có ảnh trùng với train, nên nhóm tạo thêm **clean test** bỏ 2,712 ảnh trùng, còn 18,971.
 
-**2:45–3:25 · Theo một mẫu qua pipeline.** Dùng con trỏ đi theo ảnh từ resize, center crop đến ConvNeXt. Ở nhánh còn lại, giải thích tại sao phải giải mã HTML rồi mới tokenize. Mỗi encoder cho feature 768 chiều. Nhóm lưu feature kèm thứ tự mẫu để nhiều head dùng chung. Nhấn vào khóa ghép: cùng một ID có thể gặp ở cả hai official split, nên cần cả split và ID trước khi gắn title vào ảnh.
+### Slide 4 – Pipeline và model (Lâm, 60s)
+- Encoder được **đóng băng**: ConvNeXt-Tiny cho ảnh, DistilBERT mean-pool cho title, mỗi bên ra vector 768 chiều, trích một lần rồi cache.
+- Năm model: hai model unimodal (MLP trên ảnh, MLP trên title), concat (ghép hai vector), late averaging (trung bình xác suất), và **GMU**.
+- GMU chiếu mỗi modality về 512 chiều, rồi học một **gate z**: z cao thì tin ảnh, z thấp thì tin title.
+- Thêm **modality dropout**: lúc train, ngẫu nhiên bỏ ảnh hoặc title với xác suất 0.15 và thay bằng một vector "missing" học được, để model quen với việc thiếu input. Thêm auxiliary loss cho từng nhánh.
+- Lý do đóng băng encoder: proposal dự tính fine-tune mất khoảng 12 GPU-giờ; cache feature giúp mỗi head train dưới 20 giây nên chạy được 3 seed cho mọi cấu hình.
 
-**3:25–4:05 · Giải thích baseline bằng một quyết định.** Nếu image MLP chọn món A còn text MLP chọn món B, late average lấy trung bình hai phân bố xác suất. Concat học cách kết hợp hai vector trước khi dự đoán. Hai mô hình unimodal giúp xác định trường hợp mỗi nguồn thông tin có ích. Chỉ vào hàng tương ứng trên slide để người xem theo được vì sao nhóm cần nhiều hơn một baseline.
+### Slide 5 – Thiết lập thí nghiệm (Lâm, 40s)
+- AdamW, batch 512, tối đa 30 epoch, early stopping theo val macro-F1, 3 seed 42/43/44.
+- Mọi lựa chọn đều làm trên **validation**: mean-pool hơn CLS 5.4 điểm; grid learning rate và dropout.
+- Khóa cấu hình rồi mới chấm test **đúng một lần**. So sánh có kiểm định McNemar và bootstrap.
 
-**4:05–4:50 · Minh họa GMU.** Chỉ vào hai vector ẩn và phép trộn. “Gate có một hệ số cho từng chiều. Con số hiển thị trong demo là trung bình các hệ số đó.” Khi train, một trong hai modality có thể được thay bằng vector học được. Xác suất là 0,15 cho từng modality và mô hình luôn còn ít nhất một đầu vào. Hai aux head buộc hai nhánh cùng nhận tín hiệu giám sát. Mời người xem lưu ý lát nữa có ablation riêng cho gate, dropout và aux loss.
+### Slide 6 – Kết quả chính (Lâm, 70s)
+- Ảnh một mình: 0.642. Title một mình: 0.833. Title mạnh hơn ảnh 19 điểm.
+- Concat: 0.898. Late averaging: 0.909. **GMU: 0.919**, cao nhất trên cả val, test và clean test.
+- GMU hơn title-only **8.62 điểm**, hơn concat **2.09 điểm**, cả 3 seed đều đồng ý; McNemar p ≈ 2·10⁻⁴³.
+- Trên clean test, model ảnh tụt 2.6 điểm, tức ảnh trùng làm đẹp số của model ảnh; nhưng thứ hạng các model fusion không đổi.
+- Chuyển lời: *"Phần tiếp theo Cầu sẽ trình bày vì sao GMU tốt hơn."*
 
-**4:50–5:30 · Chuyển sang kết quả.** Trên validation curve, chỉ đúng epoch được chọn từ checkpoint. Nhắc pooling được chọn bằng trung bình ba seed, grid cho fusion chạy ở seed 42. Điền cấu hình cuối từ ⟪TBD: pooling, lr và dropout — nguồn: selection.json⟫. Kết đoạn: “Cấu hình đã khóa trước khi chấm test. Bây giờ bạn B sẽ kiểm tra xem quyết định dùng cả hai modality có thực sự giúp không.”
+### Slide 7 – Ablation và thiếu modality (Cầu, 60s)
+- Bỏ modality dropout: giảm 0.6 điểm. Bỏ gate: giảm 0.6 điểm. Bỏ auxiliary loss: kết quả lên xuống theo seed, **không có tác dụng rõ**.
+- Riêng cấu trúc hai nhánh (không gate) đã chiếm khoảng 2/3 phần GMU hơn concat.
+- Khi **bỏ title**: concat sụp còn 0.516, GMU giữ 0.620, hơn 10.4 điểm, gần bằng model ảnh chuyên biệt 0.642. Khi bỏ ảnh: GMU 0.826, gần model title 0.833.
+- Ý nghĩa: một model GMU dùng được cho cả listing đủ ảnh-title, chỉ có title, hoặc chỉ có ảnh.
 
-## Người B · 5:30–11:00
+### Slide 8 – Support và conflict (Cầu, 70s)
+- Chia test theo việc hai model unimodal đúng hay sai.
+- 54% mẫu cả hai cùng đúng: mọi kiểu fusion đều giữ đúng — đây là **support**.
+- 39.5% mẫu chỉ một bên đúng — đây là **conflict**, và chính nhóm này quyết định thứ hạng.
+- Khi chỉ ảnh đúng, concat chỉ đúng 73.5% vì nó nghe theo title; GMU đúng 82.3%, và **gate ảnh tăng từ 0.34 lên 0.55** đúng ở nhóm này.
+- Khi cả hai cùng sai, GMU vẫn đúng 19.9%, còn late averaging chỉ 3.2%: fusion ở mức feature tạo ra thông tin mà từng nhánh không có.
+- Với 1,195 mẫu xung đột mạnh, GMU đúng 91.6%, concat 85.4%.
 
-**5:30–6:20 · Trả lời câu hỏi chính bằng số.** Chỉ hai dòng chọn trên validation: ⟪TBD: best fusion và best unimodal — nguồn: evaluation_metrics.json⟫. Đọc macro-F1 của cả hai trên official test và clean test. Diễn đạt khoảng cách theo điểm phần trăm. Đưa thêm paired interval của seed 42; giải thích độ dao động qua ba seed và khoảng bootstrap đang trả lời hai câu hỏi khác nhau. Nếu fusion thua, nói thẳng nó thua ở split nào và chênh bao nhiêu. Đừng chuyển sang một metric khác để chọn lại mô hình.
+### Slide 9 – Ví dụ (Cầu, 40s)
+Chỉ 1–2 ví dụ: title "something new for family – Tesco Real Food" không có tên món; concat đoán french_fries, GMU nhìn ảnh và đoán đúng fish_and_chips. Chicken Curry: ảnh đoán spaghetti bolognese, title đúng, GMU theo title.
 
-**6:20–7:00 · Đọc một ablation có ý nghĩa.** Chọn hàng có khác biệt rõ nhất hoặc cho thấy khác biệt nhỏ mặc dù cấu trúc phức tạp hơn. Điền ⟪TBD: cặp cấu hình, chênh lệch và độ phân tán — nguồn: results_ablation.csv + metrics_by_seed.csv⟫. Nêu chính xác yếu tố thay đổi. Ví dụ với no-gate, mô hình cộng hai nhánh và cũng giảm số tham số. Khép phần này bằng kết quả CLS so với mean pooling trên validation.
+### Slide 10 – Phân tích lỗi (Cầu, 60s)
+- Lấy ngẫu nhiên 50 lỗi của GMU: **44% do title không có thông tin**, 26% do title gây hiểu lầm (ví dụ "Pizza Omelette", "Edamame Hummus"), 12% ảnh mơ hồ hoặc nhiễu, 10% hai món trông giống nhau.
+- Khi title không chứa tên món, độ chính xác giảm từ 98.2% xuống 75.2%.
+- Cặp nhầm nhiều nhất: tuna tartare sang beef tartare, sushi sang sashimi, gyoza sang dumplings.
+- Ít nhất 16% lỗi mẫu là do nhãn hoặc ảnh có vấn đề, ví dụ cái bát rỗng gắn nhãn takoyaki.
+- Lưu ý trung thực: 9 lỗi được xem trực tiếp ảnh; phần còn lại phân loại dựa trên title, dự đoán và bảng trùng.
 
-**7:00–7:40 · Mất ảnh hay mất title.** Giữ nguyên một checkpoint và so lần lượt với paired, mất ảnh rồi mất title. Đọc ⟪TBD: hai mức giảm của GMU và concat — nguồn: metrics_by_seed.csv⟫. Luôn nói rõ modality nào bị bỏ. Nếu hai hệ thống đổi thứ hạng khi thiếu title, diễn giải theo dữ kiện này. A4 so hai hệ thống hoàn chỉnh nên chưa đủ để quy toàn bộ khác biệt cho riêng modality dropout.
+### Slide 11 – Chi phí tính toán (Cầu, 30s)
+- Encoder 94 triệu tham số, head chỉ 0.08–1.7 triệu. Checkpoint GMU 6.9 MB, train 20 giây.
+- Độ trễ end-to-end của GMU: 55 ms trên CPU, 20 ms trên GPU — **bằng concat**, tức gate gần như miễn phí.
 
-**7:40–8:25 · Hai nhánh bất đồng.** Chỉ vào hàng “chỉ ảnh đúng”. Hỏi: “Khi title sai nhưng ảnh đúng, fusion giữ được bao nhiêu đáp án đúng?” Trả lời bằng ⟪TBD: số mẫu và accuracy trong nhóm — nguồn: support_conflict.csv⟫. Làm tương tự với hàng “chỉ text đúng”. Mở một ví dụ strong conflict nếu có. Hai nhánh phải chọn hai lớp khác nhau và cả hai confidence lớn hơn 0,5. Cho xem trường hợp fusion theo ảnh, theo text hoặc chọn một lớp thứ ba.
-
-**8:25–9:05 · Một lỗi đã đọc bằng mắt.** Dùng một mẫu người trong nhóm đã review, chỉ title, ảnh, nhãn tham chiếu và dự đoán. Nói riêng điều nhìn thấy và giả thuyết giải thích. Chẳng hạn nếu ảnh có nhiều món thì có thể nói ảnh có nhiều món, còn kết luận nhãn sai cần kiểm tra thêm. Điền ⟪TBD: số lỗi được review, nhóm lỗi và tần suất — nguồn: human_error_frequency.csv⟫. Khi chưa có review, giữ phần này ở trạng thái nháp.
-
-**9:05–9:45 · Chi phí thực tế.** Chỉ vào đồ thị F1–latency. Cache giúp giảm chi phí train các head, nhưng món mới vẫn phải qua encoder. Đọc ⟪TBD: median CPU batch 1, GPU batch 1, GPU batch 64 — nguồn: latency.csv⟫. Nói rõ đơn vị là ms cho cả batch hay cho một mẫu. Benchmark bắt đầu từ ảnh đã nằm trong bộ nhớ, không đo upload qua mạng. Nêu một đánh đổi cụ thể giữa model nhẹ hơn và model có điểm cao hơn nếu số liệu thể hiện điều đó.
-
-**9:45–10:25 · Demo trên cùng một listing.** Chạy trước một ảnh/title, chỉ vào top-5 và gate. Bỏ title rồi chạy lại cùng ảnh. Khôi phục title, bỏ ảnh và lặp lại. Dùng đúng đầu ra thật: ⟪TBD: thay đổi top-1 và gate — nguồn: bản ghi demo từ checkpoint đã xác minh⟫. Nếu top-1 giữ nguyên, chỉ ra thứ tự hoặc xác suất có đổi hay giữ nguyên. Có thể dùng ảnh chụp từ chính lần chạy này nếu thời gian chuyển màn hình quá lâu.
-
-**10:25–11:00 · Kết luận.** Trả lời ngắn: “Trên ⟪TBD: split — nguồn: results_main.csv⟫, dùng hai modality làm macro-F1 thay đổi ⟪TBD: số điểm — nguồn: results_main.csv⟫ so với mô hình đơn tốt nhất được chọn trên validation.” Nhắc một nhóm mẫu làm giới hạn kết luận ấy. Đề xuất một thử nghiệm kế tiếp có liên quan trực tiếp đến lỗi, ví dụ kiểm tra token-level fusion khi thông tin phân biệt chỉ xuất hiện trong vùng nhỏ của ảnh. Kết thúc trên slide kết quả, tránh thêm nhận định chưa được kiểm tra.
+### Slide 12 – Kết luận (Cầu, 40s)
+- Title mang nhiều thông tin nhất, nhưng ảnh vẫn cộng thêm 8.6 điểm: bài toán thực sự đa phương thức.
+- Cách fusion quan trọng: concat +6.5, late +7.6, GMU +8.6.
+- GMU chịu được thiếu title tốt hơn hẳn mà không tốn thêm độ trễ.
+- Hạn chế: encoder đóng băng, dữ liệu trang công thức tiếng Anh, có nhiễu nhãn. Hướng tiếp: fine-tune encoder ảnh, cross-attention mức token, thử trên title thực tế của merchant.
+- Cảm ơn thầy đã lắng nghe.

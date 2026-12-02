@@ -1,11 +1,20 @@
-# AI usage disclosure · A3 draft
+# AI Usage Disclosure — Assignment 3 (Multimodal, M1–M3)
 
-Replace the pending fields with the team's verified records before submission. Speaker and reviewer identities are entered only in the private course copy as required. A prepared integration instruction does not establish that a tool executed it.
+**Course:** CO3133 - Deep Learning and Its Applications (Semester 261) · **Group:** G-M10
 
-| Tool and version/model | Human user | Stage | Purpose | Affected material | Example instruction (paraphrased) | Revision and verification | Final verifier | Evidence |
-|---|---|---|---|---|---|---|---|---|
-| Antigravity / Gemini, ⟪TBD: exact model or recorded version — nguồn: M1 disclosure⟫ | ⟪TBD: operator — nguồn: team confirmation⟫ | M1 | EDA and proposal support as reported in the project brief | M1 EDA notebook and proposal | Reproduce the actual M1 prompt or give a verified paraphrase. | ⟪TBD: what the team edited and checked — nguồn: M1 disclosure⟫ | ⟪TBD: verifier — nguồn: team confirmation⟫ | Original M1 disclosure, notebook and outputs |
-| ChatGPT / Codex, ⟪TBD: displayed model label if recorded — nguồn: conversation history⟫ | ⟪TBD: operator — nguồn: team confirmation⟫ | Phase 0 and drafting | Drafted the A3 pipeline and tests, ran local CPU fixture checks, then drafted report text, presentation materials, model card and demo source | A3 code bundle, LaTeX, slides outline, video notes, disclosure and CPU demo | Build the frozen-encoder experiment with validation-only selection; draft the written material without inserting unmeasured results. | The initial pipeline was checked with synthetic inputs. Distinguish these checks from official training and test evidence. Verify the final demo against the exported head. | ⟪TBD: verifier — nguồn: team confirmation⟫ | Phase 0 handoff and test log; current draft; release QA and full-run artifacts |
-| Claude / Claude Code, ⟪TBD: exact model/version — nguồn: local transcript⟫ | ⟪TBD: operator — nguồn: team confirmation⟫ | Integration, if executed | A prepared prompt requests repository comparison, tests, branch and draft PR | ⟪TBD: files actually edited or verified — nguồn: diff and test log⟫ | Integrate the supplied A3 bundle and verify compatibility against the original M1 files. | ⟪TBD: executed checks and manual amendments — nguồn: local transcript, commit and test log⟫ | ⟪TBD: verifier — nguồn: team confirmation⟫ | Confirm which actions ran before recording Claude as a contributor; if unused, remove this row. |
+| Field | Antigravity / Gemini | ChatGPT | Claude (Opus 5.5, claude.ai) |
+|---|---|---|---|
+| Human user | Group G-M10 | Nguyễn Hữu Cầu | Nguyễn Hữu Cầu |
+| Stage | M1 proposal | Phase 0 code; drafting (M3) | Planning, integration, verification, M2/M3 writing |
+| Purpose | EDA notebook and proposal text (as recorded in [the M1 page](../a3_m1/assignment3.md)) | Generate the `a3_m3` package, CLI, configs, tests and Colab notebook; draft report Parts 1–2, slide outline, video notes, model card, Gradio demo; draft the 50 error-cause labels; push the bundles to GitHub | Write the experiment plan; integrate the code; fix the notebook plotting backend (`4ad9d5f`); verify extraction and result receipts; write the M2 page and PDF, report Part 3, slides, video script, this page and the A3 web page; finalize error labels |
+| Affected material | `assignment3/a3_m1/` | `assignment3/a3_m3/a3/`, `run_a3.py`, `configs/`, `tests/`, `notebooks/`, `output/latex/part1_part2.tex` (edited by Claude), `demo/`, `docs/MODEL_CARD.md`, `results/error_review_labeled.csv` | `assignment3/a3_m2/`, `output/latex/part3.tex`, `output/presentation/`, `docs/VIDEO_SCRIPT_VI.md`, `assignment3-final.md`, landing-page edits |
+| Representative prompt | "Run EDA on UPMC Food-101 and draft the dataset proposal" | "Build the frozen-encoder experiment with validation-only selection; draft the written material without inserting unmeasured results" | "Check the repo against the handbook and say what to do first"; "Verify these result tables and write the M2 draft"; "Do the error labels, we are out of time" |
+| How output was revised / verified | Team reviewed EDA outputs and proposal | 15/15 pytest checks on CPU and the Colab smoke test before the full run; full-run tables checked by Claude against `selection.json`, the evaluation lock and the `table_sha256` of `metrics_by_seed.csv` | Every number recomputed from `results/tables/*.csv` (per-seed deltas, ordering per seed, McNemar counts); two arithmetic errors found and corrected before release; compiled PDFs inspected page by page |
+| Final verifier | Group G-M10 | Group G-M10 | Group G-M10 |
+| Verification sources | M1 notebook outputs | Test log, smoke receipt, `extract_meta.json` | `results/` (tables, selection, evaluation lock, extract receipt), Git history |
 
-The team owns the final numerical tables, human error labels, claims about outcomes and release decisions. Copy the verified summary into the report and assignment page. Use only sanitized evidence in a public repository.
+**Error-taxonomy labels.** The 50 error causes in `results/error_review_labeled.csv` were drafted by ChatGPT and finalized by Claude at the team's request. Nine were judged from the image, two from the M1 duplicate tables and 39 from titles, predictions and duplicate flags; the report states this.
+
+**Not AI-generated.** All experiments were executed by the team on Google Colab (NVIDIA L4 and Tesla T4). All reported numbers come from run `full-a3b7e3cf4f4b94691e93` at commit `4ad9d5f`.
+
+**Responsibility.** Group G-M10 reviewed all AI-assisted content and takes full responsibility for the code, results and submitted deliverables.

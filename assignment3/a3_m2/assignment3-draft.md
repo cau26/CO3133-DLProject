@@ -82,11 +82,11 @@ M1 planned end-to-end fine-tuning and token-level cross-attention (~12 GPU-hours
 ```bash
 cd assignment3/a3_m3
 pip install -r requirements-a3.txt
-python run_a3.py prepare  --repo ../.. --state <state_dir>
-python run_a3.py extract  --repo ../.. --state <state_dir> --device cuda
-python run_a3.py train    --repo ../.. --state <state_dir> --device cuda
-python run_a3.py evaluate --repo ../.. --state <state_dir> --device cuda
-python run_a3.py report   --repo ../.. --state <state_dir>
+python run_a3.py prepare  --repo ../.. --work <work_dir> --state <state_dir>
+python run_a3.py extract  --repo ../.. --work <work_dir> --state <state_dir> --device cuda
+python run_a3.py train    --repo ../.. --work <work_dir> --state <state_dir> --device cuda
+python run_a3.py evaluate --repo ../.. --work <work_dir> --state <state_dir> --device cuda
+python run_a3.py report   --repo ../.. --work <work_dir> --state <state_dir>
 ```
 
 The Colab notebook [`A3_M3_Colab_Run.ipynb`](../a3_m3/notebooks/A3_M3_Colab_Run.ipynb) runs the same stages. `results/evaluation_metrics.json` records the commit, split hashes, seeds, GPU and library versions; the SHA-256 of `results/tables/metrics_by_seed.csv` (`624a5260…`) matches its `table_sha256`.

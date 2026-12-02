@@ -1,7 +1,6 @@
 % Part 3. Numbers come from run full-a3b7e3cf4f4b94691e93 (commit 4ad9d5f):
 % results_main.csv, results_ablation.csv, metrics_by_seed.csv, significance.csv,
-% selection.json, hparam_grid.csv, a5_pool_val.csv. \Pending marks analysis-stage outputs.
-\providecommand{\Pending}[1]{\textcolor{red}{\textbf{[PENDING: #1]}}}
+% selection.json, hparam_grid.csv, a5_pool_val.csv and the analyze-stage tables.
 \newcommand{\ms}[2]{.#1{\scriptsize$\pm$.#2}}
 
 \section{Results and interpretation}
@@ -147,7 +146,19 @@ The dominant error source is a title that does not name the dish: accuracy falls
 \includegraphics[width=\linewidth]{figures/gmu_errors.jpg}
 \caption{GMU errors. Several show label noise or uninformative inputs: an empty mixing bowl labelled \texttt{takoyaki}, a porridge-like bowl labelled \texttt{hamburger}, and diced raw fish where the title says ``Spicy Tuna'' but the label is \texttt{sushi}.}\end{figure}
 
-\paragraph{Human error taxonomy.} \Pending{50 GMU errors reviewed by the team: category counts and examples (human\_error\_frequency.csv)}
+\paragraph{Error taxonomy.} We drew 50 GMU errors at random from the official test (seed 42) and assigned each one cause; the labels were drafted with AI assistance (ChatGPT, Claude) and accepted by the team. Nine were judged from the image itself (the eight in the error grid and one more), two from the M1 duplicate tables, and 39 from the title, the three model predictions and duplicate flags; for those 39, the split between \emph{visual confusion} and \emph{noisy image} is provisional because the image was not re-inspected.
+\begin{table}[htbp]\centering\small
+\caption{Causes of 50 random GMU errors (official test, seed 42).}\label{tab:tax}
+\begin{tabularx}{\linewidth}{@{}lrrX@{}}\toprule
+Cause & Count & Share & Typical evidence\\\midrule
+Uninformative title & 22 & 44\% & ``Recipes'', ``Indian Recipes on Pinterest'', blog or event names\\
+Misleading title & 13 & 26\% & ``Pizza Omelette'', ``Edamame Hummus'', ``Ramen by the Numbers'' on a carpaccio\\
+Ambiguous or noisy image & 6 & 12\% & prep step only, several dishes, an empty bowl labelled \texttt{takoyaki}\\
+Visual confusion & 5 & 10\% & raw tuna vs.\ beef tartare, filet mignon vs.\ prime rib\\
+Duplicate related & 2 & 4\% & same image stored under two labels (\texttt{nachos}/\texttt{tuna\_tartare})\\
+Other & 2 & 4\% & title names the dish but the text head still errs\\\bottomrule
+\end{tabularx}\end{table}
+Seventy percent of the sampled errors come from the title: it is either empty of dish information (44\%) or names another dish, ingredient or venue (26\%). This matches the subgroup result that titles without the class phrase drive most failures. In 6 of the 22 uninformative-title errors the image head alone was correct and GMU still followed the title; leaning more on the image when the title is generic is the clearest remaining gain, but most such errors need a stronger image encoder as well. At least 8 of the 50 errors (16\%) are not model failures in a strict sense: the image does not show the labelled dish or the same image carries two labels, which bounds the attainable accuracy.
 
 \subsection{Discussion}
 Three findings replicate across seeds and both test sets. First, the title carries most of the signal, but the image adds 8.6 points on top of it, so the task is genuinely multimodal. Second, how the modalities are combined matters as much as whether they are combined: concatenation of normalized features recovers 6.5 points, late averaging 7.6 and GMU 8.6. Third, GMU tolerates a missing title far better than concatenation (29.9 versus 38.2 points lost), which matters for listings without usable text. GMU also has about twice the parameters of concatenation; the gate-free ablation shows that per-modality projections account for roughly two thirds of the gap.
@@ -159,4 +170,4 @@ The benchmark covers English recipe pages and a fixed 101-dish taxonomy; class n
 A gated two-branch head on frozen ConvNeXt-Tiny and DistilBERT features reaches 0.9188 macro-F1 on UPMC Food-101 (0.9172 on duplicate-free test), 8.6 points above the best single modality and 2.1 above concatenation, with significantly fewer errors (McNemar $p=2\times10^{-43}$). Modality dropout and the gate each add about 0.6 points; auxiliary losses add none. Next steps are end-to-end fine-tuning of the image encoder, token-level cross-attention, and evaluation on noisy merchant titles.
 
 \subsection{AI usage disclosure}
-ChatGPT generated the \texttt{a3\_m3} pipeline code, tests and Colab notebook and drafted report, slide and script text. Claude integrated the code into the repository, fixed the notebook plotting backend, verified the feature and result receipts, and filled this report from the output tables. Antigravity/Gemini supported the M1 EDA notebook and proposal. The team ran all tests and experiments, reviewed every AI-assisted section, checked each number against the recorded tables, and is responsible for the submitted work. Details per tool are in \texttt{assignment3/a3\_m3/AI\_USAGE.md}.
+ChatGPT generated the \texttt{a3\_m3} pipeline code, tests and Colab notebook, drafted report Parts 1--2, and drafted the 50 error-cause labels. Claude integrated the code into the repository, fixed the notebook plotting backend, verified the feature and result receipts, wrote Part 3 from the output tables, finalized the error labels, and produced the slides and video script. Antigravity/Gemini supported the M1 EDA notebook and proposal. The team ran all tests and experiments, reviewed every AI-assisted section, checked each number against the recorded tables, and is responsible for the submitted work. Details per tool are in \texttt{assignment3/a3\_m3/AI\_USAGE.md}.
