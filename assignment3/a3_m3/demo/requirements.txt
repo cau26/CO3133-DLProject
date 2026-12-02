@@ -1,0 +1,12 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0+cpu
+torchvision==0.23.0+cpu
+transformers==4.56.2
+huggingface-hub==0.34.4
+tokenizers==0.22.0
+safetensors==0.6.2
+numpy==2.2.6
+pandas==2.2.3
+PyYAML==6.0.2
+Pillow==11.3.0
+gradio==5.49.1

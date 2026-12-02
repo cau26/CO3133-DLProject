@@ -1,0 +1,42 @@
+{
+  "key": "ccd7a6f39eac75d6ac",
+  "run_id": "full-a3b7e3cf4f4b94691e93",
+  "spec": {
+    "model": "gmu",
+    "pool": "mean",
+    "seed": 42,
+    "lr": 0.0003,
+    "dropout": 0.5
+  },
+  "seed": 42,
+  "git_commit": "4ad9d5f88e3052dd0d3af2c6112ef1f28e0c65e1",
+  "split_sha256": {
+    "train": "0a7e618b3654f724af413f20c6768f72b1c2697602fadaf674580cc9afafd2ba",
+    "val": "7b5dceb07eb86d83b700b7905160b9149de60deeeba773c5cdb3bc8e73f24428",
+    "test": "9d08deedee5bd7e62f1b17a12a1b477bdc59921fc8fd3e63be11d50ea0e66532"
+  },
+  "config_hash": "445ed178701e4d2d2acdb41667615a31c6a8ea1cb99cac9384e026957ae1febd",
+  "code_sha256": "c3dc746d2c95c5c388d6523befd946fdb4593acc0328971e49cd8dfb4f3931bd",
+  "cache_signature": "cc7f8440e11b4ed488a2",
+  "gpu": "Tesla T4",
+  "versions": {
+    "torch": "2.8.0+cu126",
+    "torchvision": "0.23.0+cu126",
+    "transformers": "4.56.2",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.7.1",
+    "Pillow": "11.3.0",
+    "huggingface-hub": "0.34.4",
+    "tokenizers": "0.22.0",
+    "safetensors": "0.6.2"
+  },
+  "trainable_params": 1733935,
+  "seconds": 18.22762628299995,
+  "peak_gpu_bytes": 491503616,
+  "best_epoch": 22,
+  "val_macro_f1": 0.913770841438266,
+  "checkpoint_sha256": "01c6ec594a4a1d3ba17d2bd8daf97f19889ab0acf3f7b430a247a855318fbc7b",
+  "checkpoint_bytes": 6943199
+}

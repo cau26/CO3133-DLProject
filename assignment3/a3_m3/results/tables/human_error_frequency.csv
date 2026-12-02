@@ -1,0 +1,7 @@
+category,count,fraction
+uninformative_title,22,0.44
+misleading_title,13,0.26
+ambiguous_or_noisy_image,6,0.12
+visual_confusion,5,0.1
+other,2,0.04
+duplicate_related,2,0.04

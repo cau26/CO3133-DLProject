@@ -1,0 +1,48 @@
+\begin{thebibliography}{5}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Wang et~al.(2015)Wang, Kumar, Thome, Cord, and
+  Precioso]{wang2015recipe}
+Xin Wang, Devinder Kumar, Nicolas Thome, Matthieu Cord, and Fr{\'e}d{\'e}ric
+  Precioso.
+\newblock Recipe recognition with large multimodal food dataset.
+\newblock In \emph{2015 IEEE International Conference on Multimedia \& Expo
+  Workshops (ICMEW)}, 2015.
+\newblock \doi{10.1109/ICMEW.2015.7169757}.
+
+\bibitem[Liu et~al.(2022)Liu, Mao, Wu, Feichtenhofer, Darrell, and
+  Xie]{liu2022convnext}
+Zhuang Liu, Hanzi Mao, Chao-Yuan Wu, Christoph Feichtenhofer, Trevor Darrell,
+  and Saining Xie.
+\newblock A {ConvNet} for the 2020s.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 11976--11986, 2022.
+\newblock URL
+  \url{https://openaccess.thecvf.com/content/CVPR2022/html/Liu_A_ConvNet_for_the_2020s_CVPR_2022_paper.html}.
+
+\bibitem[Sanh et~al.(2019)Sanh, Debut, Chaumond, and Wolf]{sanh2019distilbert}
+Victor Sanh, Lysandre Debut, Julien Chaumond, and Thomas Wolf.
+\newblock {DistilBERT}, a distilled version of {BERT}: Smaller, faster, cheaper
+  and lighter, 2019.
+
+\bibitem[Arevalo et~al.(2017)Arevalo, Solorio, Montes-y G{\'o}mez, and
+  Gonz{\'a}lez]{arevalo2017gmu}
+John Arevalo, Thamar Solorio, Manuel Montes-y G{\'o}mez, and Fabio~A.
+  Gonz{\'a}lez.
+\newblock Gated multimodal units for information fusion.
+\newblock In \emph{International Conference on Learning Representations,
+  Workshop Track}, 2017.
+\newblock URL \url{https://arxiv.org/abs/1702.01992}.
+
+\bibitem[McNemar(1947)]{mcnemar1947}
+Quinn McNemar.
+\newblock Note on the sampling error of the difference between correlated
+  proportions or percentages.
+\newblock \emph{Psychometrika}, 12\penalty0 (2):\penalty0 153--157, 1947.
+\newblock \doi{10.1007/BF02295996}.
+
+\end{thebibliography}

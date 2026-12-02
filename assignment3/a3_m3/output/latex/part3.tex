@@ -1,0 +1,176 @@
+% Part 3. Numbers come from run full-a3b7e3cf4f4b94691e93 (commit 4ad9d5f):
+% results_main.csv, results_ablation.csv, metrics_by_seed.csv, significance.csv,
+% selection.json, hparam_grid.csv, a5_pool_val.csv and the analyze-stage tables.
+\newcommand{\ms}[2]{.#1{\scriptsize$\pm$.#2}}
+
+\section{Results and interpretation}
+
+\subsection{Selection on validation}
+All selection used validation only. Masked mean pooling gave the text MLP a mean validation macro-F1 of 0.8324 against 0.7782 for \texttt{[CLS]} (A5, three seeds each), so every text input uses mean pooling.
+The seed-42 grid selected lr $10^{-3}$, dropout 0.5 for concatenation (0.8927; range 0.8855--0.8927 over the four settings) and lr $3\times10^{-4}$, dropout 0.5 for GMU (0.9138; range 0.9097--0.9138). The GMU optimum is shallow: three of four settings lie within 0.03 points.
+The plan, with checkpoint digests for all 27 final runs (9 models $\times$ 3 seeds), was locked before the single official-test evaluation (\texttt{evaluation\_lock.json}). Validation selected \texttt{gmu} as the best fusion and \texttt{txt\_mlp} as the best unimodal model.
+\begin{figure}[htbp]\centering
+\includegraphics[width=.85\linewidth]{figures/validation_curves.png}
+\caption{Validation macro-F1 per epoch, seed 42. Dots mark the selected checkpoint; each run stops five epochs later (patience 5).}\label{fig:curves}\end{figure}
+For seed 42 the selected epochs are 12 (\texttt{img\_mlp}), 24 (\texttt{txt\_mlp}), 22 (\texttt{concat\_mlp}) and 22 (GMU). All curves plateau without a validation decline; the image head saturates earliest and lowest, consistent with frozen features limiting it rather than overfitting. GMU starts below concatenation in epoch 1 (lower learning rate, modality dropout) and overtakes it from epoch 2.
+
+\subsection{Main results}
+\begin{table}[htbp]\centering\small
+\caption{Macro-F1 (primary), top-1 and top-5 accuracy, mean $\pm$ SD (ddof$=1$) over seeds 42/43/44. Validation $n$=13,017; official test $n$=21,683; clean test $n$=18,971.}\label{tab:main3}
+\begin{tabular}{@{}lccccc@{}}\toprule
+ & Val & \multicolumn{3}{c}{Official test} & Clean test\\\cmidrule(lr){2-2}\cmidrule(lr){3-5}\cmidrule(l){6-6}
+Model & Macro-F1 & Macro-F1 & Top-1 & Top-5 & Macro-F1\\\midrule
+\texttt{img\_linear} & \ms{6058}{0016} & \ms{6207}{0017} & \ms{6218}{0014} & \ms{8249}{0008} & \ms{6074}{0012}\\
+\texttt{img\_mlp} & \ms{6188}{0017} & \ms{6422}{0007} & \ms{6419}{0007} & \ms{8351}{0012} & \ms{6164}{0006}\\
+\texttt{txt\_linear} & \ms{7987}{0003} & \ms{7988}{0005} & \ms{7991}{0003} & \ms{8695}{0001} & \ms{8012}{0004}\\
+\texttt{txt\_mlp} & \ms{8324}{0011} & \ms{8326}{0011} & \ms{8331}{0012} & \ms{8895}{0009} & \ms{8328}{0012}\\\midrule
+\texttt{late\_avg} & \ms{9069}{0013} & \ms{9087}{0013} & \ms{9097}{0013} & \ms{9711}{0006} & \ms{9048}{0014}\\
+\texttt{concat\_mlp} & \ms{8923}{0004} & \ms{8979}{0010} & \ms{8986}{0010} & \ms{9634}{0003} & \ms{8956}{0012}\\
+\texttt{gmu} & \textbf{\ms{9140}{0003}} & \textbf{\ms{9188}{0015}} & \textbf{\ms{9197}{0016}} & \textbf{\ms{9718}{0006}} & \textbf{\ms{9172}{0016}}\\\bottomrule
+\end{tabular}\end{table}
+
+GMU is the best model on every split and metric. The ordering GMU $>$ late averaging $>$ concatenation $>$ text MLP $>$ image MLP holds for each seed on validation, official test and clean test.
+
+\paragraph{Duplicates.} From full to clean test, \texttt{img\_mlp} loses 2.58 points and \texttt{img\_linear} 1.33, while \texttt{txt\_mlp} gains 0.02 and GMU loses 0.16. Train--test image duplicates inflate image-only scores; the fusion conclusions do not depend on them.
+
+\subsection{Unimodal versus multimodal}
+The title alone is far stronger than the image alone: \texttt{txt\_mlp} exceeds \texttt{img\_mlp} by 19.04 points of test macro-F1. Frozen ImageNet features separate visually similar dishes poorly, whereas 72.08\% of titles name the class.
+Fusion still adds substantial information. Against the best unimodal model, GMU gains \textbf{8.62 $\pm$ 0.23} points on official test and 8.44 $\pm$ 0.24 on clean test (per-seed differences +8.40, +8.60, +8.87). Against concatenation it gains \textbf{2.09 $\pm$ 0.11} (test) and 2.16 $\pm$ 0.13 (clean), positive for every seed.
+Parameter-free late averaging beats concatenation by 1.08 points: the concatenation head under-uses the image once the title is informative, and averaging two independently trained experts avoids that. GMU beats late averaging by 1.01 $\pm$ 0.29 points on test.
+
+\subsection{Statistical significance}
+\begin{table}[htbp]\centering\small
+\caption{Seed-42 paired comparisons on official test ($n$=21,683): exact McNemar test on per-example correctness and paired bootstrap (1,000 resamples) of the macro-F1 difference.}\label{tab:sig}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccc@{}}\toprule
+Comparison & Only cand.\ correct & Only ref.\ correct & McNemar $p$ & $\Delta$F1 [95\% CI] (points)\\\midrule
+GMU vs.\ concatenation & 713 & 283 & $2.0\times10^{-43}$ & +1.98 [+1.71, +2.27]\\
+GMU vs.\ \texttt{txt\_mlp} & 2,089 & 264 & $<10^{-300}$ & +8.40 [+8.01, +8.83]\\\bottomrule
+\end{tabular}}\end{table}
+Both intervals exclude zero. GMU corrects 2.5 concatenation errors for each one it introduces, and 7.9 title-model errors for each new one.
+
+\subsection{Ablations (A1--A3, A5)}
+\begin{table}[htbp]\centering\small
+\caption{GMU ablations, paired inputs. $\Delta$ = GMU minus variant in macro-F1 points, mean $\pm$ SD of per-seed differences. Parameters include the auxiliary classifiers.}\label{tab:abl}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrccccc@{}}\toprule
+Variant & Params & Val F1 & Test F1 & $\Delta$ val & $\Delta$ test & $\Delta$ clean\\\midrule
+\texttt{gmu} (full) & 1,733,935 & \ms{9140}{0003} & \ms{9188}{0015} & -- & -- & --\\
+A1 no modality dropout & 1,733,935 & \ms{9073}{0006} & \ms{9128}{0005} & +0.68$\pm$0.04 & +0.60$\pm$0.20 & +0.63$\pm$0.21\\
+A2 no auxiliary loss & 1,733,935 & \ms{9136}{0015} & \ms{9171}{0022} & +0.04$\pm$0.14 & +0.18$\pm$0.33 & +0.18$\pm$0.35\\
+A3 no gate ($h_v+h_t$) & 1,209,135 & \ms{9070}{0013} & \ms{9126}{0006} & +0.70$\pm$0.11 & +0.62$\pm$0.10 & +0.68$\pm$0.09\\\bottomrule
+\end{tabular}}\end{table}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Modality dropout (A1)} helps on paired inputs: +0.60 points on test, positive for every seed. It acts as a regularizer even when no input is missing.
+\item \textbf{The gate (A3)} adds 0.62 points (every seed positive). Removing it also removes 524,800 parameters, so A3 measures the gate together with its capacity.
+\item \textbf{Auxiliary losses (A2)} show no reliable effect: the per-seed differences change sign ($-0.08$, $+0.07$, $+0.54$ on test).
+\item \textbf{Text pooling (A5)} matters most: mean pooling beats \texttt{[CLS]} by 5.42 validation points for the frozen encoder.
+\end{itemize}
+Even without the gate, the two-branch design (projection, dropout, auxiliary heads) reaches 0.9126, 1.47 points above concatenation. Part of the GMU advantage therefore comes from separate per-modality projections rather than from gating alone.
+
+\subsection{Missing-modality robustness (A4)}
+\begin{table}[htbp]\centering\small
+\caption{Official-test macro-F1 with one input removed at test time (clean test in parentheses). Drop = paired minus missing, per seed, in points.}\label{tab:miss}
+\begin{tabular}{@{}lccccc@{}}\toprule
+Model & Paired & Image removed & Drop & Title removed & Drop\\\midrule
+\texttt{concat\_mlp} & .8979 & .8088 (.8104) & 8.91$\pm$0.21 & .5164 (.5051) & 38.15$\pm$0.51\\
+\texttt{gmu} & .9188 & .8260 (.8274) & 9.29$\pm$0.17 & .6203 (.6029) & 29.85$\pm$0.25\\\midrule
+Specialist & -- & \texttt{txt\_mlp} .8326 & -- & \texttt{img\_mlp} .6422 & --\\\bottomrule
+\end{tabular}\end{table}
+Without the title, concatenation collapses to 0.5164, 12.57 points below the image specialist; GMU keeps 0.6203, 10.39 points above concatenation and 2.18 below \texttt{img\_mlp}. Without the image, both models fall by about 9 points and GMU stays 0.67 below \texttt{txt\_mlp}. One GMU checkpoint therefore serves paired, title-only and image-only inputs at close to specialist accuracy. A4 compares complete systems; because the no-dropout variant was not evaluated with missing inputs, this robustness is not attributed to modality dropout alone.
+
+\subsection{Compute cost}
+Frozen encoders hold 94.2M parameters (ConvNeXt-Tiny 27.8M, DistilBERT 66.4M); the heads add 0.08M--1.73M. Feature extraction for all 86,768 pairs took 138.8\,s on an L4 (peak 2.44\,GB), after which each head trains on cached features only.
+
+\begin{table}[htbp]\centering\small
+\caption{Training cost (Tesla T4, mean over three seeds) and end-to-end inference latency (NVIDIA L4 runtime; median of 20 timed runs). Latency includes JPEG decoding, preprocessing, tokenization, both encoders and the head; files are read before the timer.}\label{tab:cost}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Model & Head params & Checkpoint & Fit time & Peak fit mem. & CPU b=1 & GPU b=1 & GPU b=64 / item\\\midrule
+\texttt{img\_mlp} & 447,077 & 1.8\,MB & 5.4\,s & 0.46\,GB & 40.4\,ms & 14.2\,ms & 6.05\,ms\\
+\texttt{txt\_mlp} & 447,077 & 1.8\,MB & 8.9\,s & 0.45\,GB & 13.3\,ms & 5.5\,ms & 0.24\,ms\\
+\texttt{late\_avg} & 894,154 & 3.6\,MB & -- & -- & 53.9\,ms & 19.9\,ms & 6.23\,ms\\
+\texttt{concat\_mlp} & 841,829 & 3.4\,MB & 9.1\,s & 0.46\,GB & 54.8\,ms & 19.8\,ms & 6.20\,ms\\
+\texttt{gmu} & 1,733,935 & 6.9\,MB & 19.6\,s & 0.49\,GB & 54.8\,ms & 20.0\,ms & 6.25\,ms\\\bottomrule
+\end{tabular}}\end{table}
+Every head trains in under 20\,s, so the full study (36 distinct head trainings: 27 final runs, 6 extra grid settings and 3 \texttt{[CLS]} runs for A5) costs minutes once features are cached. At inference the encoders dominate: GMU and concatenation take the same 54.8\,ms on CPU and 20.0 versus 19.8\,ms on GPU, so the gate costs no measurable latency. The image path dominates batched GPU time (6.05\,ms per item against 0.24\,ms for text) because images are decoded and resized serially on the CPU inside the timed pipeline; a production service would parallelize decoding. CPU p95 latency reaches 80.6\,ms for GMU.
+\begin{figure}[htbp]\centering
+\includegraphics[width=.8\linewidth]{figures/f1_latency_params.png}
+\caption{Validation macro-F1 against GPU batch-1 latency; marker area scales with trainable head parameters.}\end{figure}
+
+\subsection{Modality interaction: support versus conflict}
+We split the official test (seed 42) by whether each unimodal MLP is correct. $z$ is GMU's mean image gate over the 512 hidden units ($z>0.5$ weights the image branch more).
+\begin{table}[htbp]\centering\small
+\caption{Support and conflict groups on official test, seed 42 (top-1 accuracy).}\label{tab:sc}
+\begin{tabular}{@{}lrrcccc@{}}\toprule
+Group & $n$ & Share & Late avg & Concat & GMU & Mean $z$\\\midrule
+Both correct (support) & 11,703 & 54.0\% & 1.000 & .997 & .998 & .356\\
+Image only correct & 2,199 & 10.1\% & \textbf{.922} & .735 & .823 & .550\\
+Title only correct & 6,375 & 29.4\% & .938 & .929 & \textbf{.962} & .341\\
+Both wrong & 1,406 & 6.5\% & .032 & .190 & \textbf{.199} & .506\\\bottomrule
+\end{tabular}\end{table}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Support.} When both experts agree on the right answer (54.0\%), every fusion keeps it ($\ge$99.7\%).
+\item \textbf{Conflict.} The groups where only one modality is right (39.5\% of test) decide the ranking. Concatenation recovers only 73.5\% of image-only cases: it defers to the title. GMU recovers 82.3\% and raises its mean image gate from 0.34 to 0.55 in exactly this group, while also winning the title-only group (96.2\%). Late averaging is best on image-only cases (92.2\%) but cannot use cross-modal evidence.
+\item \textbf{Complementarity.} When both experts are wrong, GMU and concatenation still answer 19.9\% and 19.0\% correctly, whereas late averaging, which can only combine the two wrong distributions, reaches 3.2\%. Feature-level fusion creates information neither head exposes alone.
+\end{itemize}
+\textbf{Strong conflict.} In 1,195 test samples (5.5\%) the two experts predict different classes with confidence above 0.5 each. GMU resolves 91.6\% correctly against 85.4\% for concatenation and 84.8\% for late averaging. GMU follows the title in 88.2\% of these cases (95.8\% correct) and the image in 10.3\% (65.0\% correct); concatenation follows the image in 15.0\% but is right only 42.5\% of the time when it does. GMU therefore overrides the title less often but more accurately. The gate value is descriptive: a higher mean $z$ coincides with image-favouring decisions but does not by itself prove that the gate caused them.
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/support.jpg}
+\caption{Support cases: both experts correct. Each panel lists the title, ground truth (GT), image (I) and title (T) expert predictions, the fusion predictions and GMU's mean gate $z$.}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/conflict_corrected.jpg}
+\caption{Conflicts resolved by GMU. Titles such as ``something new for family -- Tesco Real Food'' carry no dish name; GMU recovers \texttt{fish\_and\_chips} from the image ($z=0.52$) where concatenation predicts \texttt{french\_fries}.}\end{figure}
+
+\subsection{Error analysis}
+\paragraph{Title subgroups.} Table~\ref{tab:sub} reports top-1 accuracy on official test (seed 42). Boilerplate titles repeat at least five times in training.
+\begin{table}[htbp]\centering\small
+\caption{Accuracy by title property, official test, seed 42.}\label{tab:sub}
+\begin{tabular}{@{}llrrcccc@{}}\toprule
+Factor & Value & $n$ & Share & Late & Concat & GMU & Mean $z$\\\midrule
+Title names class & yes & 15,630 & 72.1\% & .971 & .971 & \textbf{.982} & .338\\
+ & no & 6,053 & 27.9\% & \textbf{.756} & .709 & .752 & .492\\
+Boilerplate & yes & 2,805 & 12.9\% & .954 & .947 & .957 & .375\\
+HTML entity & yes & 3,209 & 14.8\% & .900 & .892 & .913 & .384\\
+Title length & 1--3 words & 1,802 & 8.3\% & \textbf{.850} & .821 & .847 & .509\\
+ & 4--7 & 9,282 & 42.8\% & .919 & .904 & .922 & .381\\
+ & 8--12 & 8,351 & 38.5\% & .923 & .914 & .933 & .357\\
+ & 13+ & 2,248 & 10.4\% & .883 & .878 & .900 & .362\\\bottomrule
+\end{tabular}\end{table}
+The dominant error source is a title that does not name the dish: accuracy falls from 98.2\% to 75.2\% for GMU. In that subgroup GMU raises the image gate to 0.49 and beats concatenation by 4.3 points, yet late averaging stays marginally ahead (75.6\%), as it also does for 1--3-word titles. Concatenation is worst in both, confirming that it over-trusts weak titles. HTML entities cost 0.6 points after unescaping. Repeated boilerplate titles are easier than average; a plausible reason is that many repeated titles are class-specific site templates.
+
+\paragraph{Per-class performance.} GMU class F1 ranges from 0.695 (\texttt{sashimi}) to 0.975 (\texttt{baklava}). The ten weakest classes are raw or plated proteins and visually generic dishes: \texttt{sashimi} 0.695, \texttt{beef\_tartare} 0.700, \texttt{tuna\_tartare} 0.777, \texttt{lobster\_roll\_sandwich} 0.785, \texttt{cheese\_plate} 0.810, \texttt{filet\_mignon} 0.830, \texttt{foie\_gras} 0.835, \texttt{beef\_carpaccio} 0.863, \texttt{breakfast\_burrito} 0.864, \texttt{edamame} 0.870. The strongest have distinctive shapes or names (\texttt{baklava}, \texttt{deviled\_eggs}, \texttt{guacamole}, \texttt{macarons}, \texttt{spaghetti\_carbonara}, all $\ge$0.968).
+
+\paragraph{Confusions.} The most frequent directed confusions are \texttt{tuna\_tartare}$\to$\texttt{beef\_tartare} (19), \texttt{sushi}$\to$\texttt{sashimi} (14), \texttt{gyoza}$\to$\texttt{dumplings} (10), \texttt{tuna\_tartare}$\to$\texttt{sashimi} (9) and \texttt{beef\_tartare}$\to$\texttt{beef\_carpaccio} (7). The tartare pair fails in both directions (19 and 7): both are diced raw red protein, and titles often say only ``tartare''. \texttt{gyoza}/\texttt{dumplings} and \texttt{ice\_cream}/\texttt{frozen\_yogurt} (6) are near-synonymous labels rather than model failures.
+\begin{figure}[htbp]\centering
+\includegraphics[width=.8\linewidth]{figures/confusion.png}
+\caption{GMU confusion structure on official test, seed 42.}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/gmu_errors.jpg}
+\caption{GMU errors. Several show label noise or uninformative inputs: an empty mixing bowl labelled \texttt{takoyaki}, a porridge-like bowl labelled \texttt{hamburger}, and diced raw fish where the title says ``Spicy Tuna'' but the label is \texttt{sushi}.}\end{figure}
+
+\paragraph{Error taxonomy.} We drew 50 GMU errors at random from the official test (seed 42) and assigned each one cause. Nine were judged from the image itself (the eight in the error grid and one more), two from the M1 duplicate tables, and 39 from the title, the three model predictions and duplicate flags; for those 39, the split between \emph{visual confusion} and \emph{noisy image} is provisional because the image was not re-inspected.
+\begin{table}[htbp]\centering\small
+\caption{Causes of 50 random GMU errors (official test, seed 42).}\label{tab:tax}
+\begin{tabularx}{\linewidth}{@{}lrrX@{}}\toprule
+Cause & Count & Share & Typical evidence\\\midrule
+Uninformative title & 22 & 44\% & ``Recipes'', ``Indian Recipes on Pinterest'', blog or event names\\
+Misleading title & 13 & 26\% & ``Pizza Omelette'', ``Edamame Hummus'', ``Ramen by the Numbers'' on a carpaccio\\
+Ambiguous or noisy image & 6 & 12\% & prep step only, several dishes, an empty bowl labelled \texttt{takoyaki}\\
+Visual confusion & 5 & 10\% & raw tuna vs.\ beef tartare, filet mignon vs.\ prime rib\\
+Duplicate related & 2 & 4\% & same image stored under two labels (\texttt{nachos}/\texttt{tuna\_tartare})\\
+Other & 2 & 4\% & title names the dish but the text head still errs\\\bottomrule
+\end{tabularx}\end{table}
+Seventy percent of the sampled errors come from the title: it is either empty of dish information (44\%) or names another dish, ingredient or venue (26\%). This matches the subgroup result that titles without the class phrase drive most failures. In 6 of the 22 uninformative-title errors the image head alone was correct and GMU still followed the title; leaning more on the image when the title is generic is the clearest remaining gain, but most such errors need a stronger image encoder as well. At least 8 of the 50 errors (16\%) are not model failures in a strict sense: the image does not show the labelled dish or the same image carries two labels, which bounds the attainable accuracy.
+
+\subsection{Discussion}
+Three findings replicate across seeds and both test sets. First, the title carries most of the signal, but the image adds 8.6 points on top of it, so the task is genuinely multimodal. Second, how the modalities are combined matters as much as whether they are combined: concatenation of normalized features recovers 6.5 points, late averaging 7.6 and GMU 8.6. Third, GMU tolerates a missing title far better than concatenation (29.9 versus 38.2 points lost), which matters for listings without usable text. GMU also has about twice the parameters of concatenation; the gate-free ablation shows that per-modality projections account for roughly two thirds of the gap.
+
+\subsection{Limitations}
+The benchmark covers English recipe pages and a fixed 101-dish taxonomy; class names in titles make text unusually informative, and transfer to merchant listings needs separate data. Encoders are frozen and pooled, so patch--token correspondences are lost and the image model is weak. Duplicate filtering uses one dHash threshold. Simulated erasure differs from a misleading title. Seed-42 bootstrap intervals treat examples as independent, which can be optimistic for related recipes.
+
+\subsection{Conclusion and future work}
+A gated two-branch head on frozen ConvNeXt-Tiny and DistilBERT features reaches 0.9188 macro-F1 on UPMC Food-101 (0.9172 on duplicate-free test), 8.6 points above the best single modality and 2.1 above concatenation, with significantly fewer errors (McNemar $p=2\times10^{-43}$). Modality dropout and the gate each add about 0.6 points; auxiliary losses add none. Next steps are end-to-end fine-tuning of the image encoder, token-level cross-attention, and evaluation on noisy merchant titles.
+
+\subsection{Team contributions}
+\textbf{Trần Gia Lâm (Leader)} planned the study and experimental design, ran feature extraction, training, evaluation and analysis on Colab, checked the code integration and result verification, wrote Part 3 and reviewed the error taxonomy. \textbf{Nguyễn Hữu Cầu (Member)} carried out the M1 EDA and dataset proposal, maintains the repository and Pages site, reviewed Parts 1--2, the slides and the model card, and submits the report. Both members present the video.
+
+\subsection{AI usage disclosure}
+AI tools assisted with ideation, code development, error analysis, report writing and slide preparation; the team ran all experiments and is responsible for the submitted work.

@@ -17,7 +17,7 @@
 - **Final PDF Report (LMS):** [`output/pdf/G-M10_A3_Report.pdf`](output/pdf/G-M10_A3_Report.pdf)
 - **Presentation Slides:** [`output/presentation/G-M10_A3_Slides.pdf`](output/presentation/G-M10_A3_Slides.pdf)
 - **Vietnamese Presentation Script:** [`docs/a3_submission/VIDEO_SCRIPT_VI.md`](docs/a3_submission/VIDEO_SCRIPT_VI.md)
-- **YouTube Video:** [https://youtu.be/6ezD2ynau5A](https://youtu.be/6ezD2ynau5A) (Title: `CO3133-Semester-261 - Group G-M10 - Assignment 3`)
+- **YouTube Video:** [https://www.youtube.com/watch?v=JOoHR_bt4Ss](https://www.youtube.com/watch?v=JOoHR_bt4Ss) (Title: `CO3133-Semester-261 - Group G-M10 - Assignment 3`)
 - **Colab Notebook:** [`notebooks/A3_M3_Colab_Run.ipynb`](notebooks/A3_M3_Colab_Run.ipynb)
 - **M1 Proposal & M2 Draft Archives:** [`../a3_m1/`](../a3_m1/) · [`../a3_m2/`](../a3_m2/)
 
@@ -82,7 +82,41 @@ Each sample in **UPMC Food-101** pairs a dish photograph with its English recipe
 - **Error Analysis (50 random GMU errors):** `44%` uninformative title, `26%` misleading title, `12%` ambiguous/noisy image, `10%` visually similar dishes (`tuna_tartare`/`beef_tartare`, `sushi`/`sashimi`, `gyoza`/`dumplings`); accuracy drops from `98.2%` (title contains dish name) to `75.2%` otherwise; at least `16%` stem from noisy labels/images.
 - **Compute Cost:** GMU checkpoint is `6.9 MB`, trains in `~20 s` on cached features, and runs end-to-end in `55 ms` (CPU) / `20 ms` (GPU) — matching `concat_mlp` latency.
 
+### 3.4. Error Analysis Details
+- **Title subgroups (test, seed 42):** titles that name the dish reach `98.2%` accuracy (`n=15,630`); titles without it reach `75.2%` (`n=6,053`), where GMU raises its image gate to `0.49` and beats `concat_mlp` by `4.3` pts.
+- **Weakest classes (GMU F1):** `sashimi` `0.695`, `beef_tartare` `0.700`, `tuna_tartare` `0.777`; top confusions `tuna_tartare→beef_tartare` (19), `sushi→sashimi` (14), `gyoza→dumplings` (10).
+- **50 random GMU errors:** uninformative title 22, misleading title 13, ambiguous/noisy image 6, visual confusion 5, duplicate-related 2, other 2 ([`results/error_review_labeled.csv`](results/error_review_labeled.csv)). Nine causes were judged from the image, two from the M1 duplicate tables and 39 from the title and predictions.
+
+---
+
+## Part 4. Limitations & Conclusion
+
+- **Limitations:** encoders are frozen and pooled, so the image model is weak (`0.642`) and patch–token correspondences are lost; data are English recipe pages whose titles often name the class; at least `16%` of sampled errors stem from noisy labels or images; duplicate filtering uses one dHash threshold; seed-42 bootstrap intervals assume independent examples.
+- **Conclusion:** a gated two-branch head on frozen ConvNeXt-Tiny and DistilBERT features reaches `0.9188` macro-F1 (`0.9172` on clean test), `8.62` pts above the best single modality and `2.09` above concatenation, keeps `0.620` when the title is missing, and adds no measurable latency.
+- **Future work:** fine-tune the image encoder end to end, add token-level cross-attention, and evaluate on real merchant listing titles.
+
+---
+
+## Part 5. Reproducibility, Checkpoints & Supplementary Material
+
+```bash
+cd assignment3/a3_m3
+pip install -r requirements-a3.txt
+python run_a3.py prepare  --repo ../.. --work <work_dir> --state <state_dir>
+python run_a3.py extract  --repo ../.. --work <work_dir> --state <state_dir> --device cuda
+python run_a3.py train    --repo ../.. --work <work_dir> --state <state_dir> --device cuda
+python run_a3.py evaluate --repo ../.. --work <work_dir> --state <state_dir> --device cuda
+python run_a3.py report   --repo ../.. --work <work_dir> --state <state_dir>
+python run_a3.py analyze  --repo ../.. --work <work_dir> --state <state_dir> --device cuda
+```
+
+- **Run record:** run `full-a3b7e3cf4f4b94691e93`, commit `4ad9d5f`, seeds `42, 43, 44`. [`results/evaluation_metrics.json`](results/evaluation_metrics.json) records split hashes, GPU and library versions; [`results/evaluation_lock.json`](results/evaluation_lock.json) locks the plan before the single official-test evaluation; [`results/selection.json`](results/selection.json) lists every final checkpoint digest.
+- **Result tables and figures:** [`results/tables/`](results/tables/) · [`results/figures/`](results/figures/)
+- **Checkpoint:** selected GMU head (seed 42, `6.9 MB`, SHA-256 `01c6ec59…8fbc7b`) in [`artifacts/runs/ccd7a6f39eac75d6ac/`](artifacts/runs/ccd7a6f39eac75d6ac/); other heads retrain in under `20 s` each from cached features.
+- **Demo:** Gradio app in [`demo/`](demo/) (image + title → top-5 classes, gate weights, drop-image / drop-title switches). **Model card:** [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md).
+- **Report and slide sources:** [`output/latex/`](output/latex/) · [`output/presentation/slides.tex`](output/presentation/slides.tex)
+
 ---
 
 ## AI Usage Disclosure
-AI coding and writing assistance was used for pipeline scaffolding, LaTeX formatting, and editing documentation. All dataset audits, feature extractions, 3-seed training runs, ablations, and statistical tests were executed and verified directly on the UPMC Food-101 dataset. See [`../../AI_USAGE.md`](../../AI_USAGE.md).
+AI tools assisted with ideation, code development, error analysis, report writing and slide preparation; the team ran all experiments and is responsible for the submitted work.
