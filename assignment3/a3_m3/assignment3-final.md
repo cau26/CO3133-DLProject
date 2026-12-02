@@ -117,3 +117,10 @@ The Colab notebook [`notebooks/A3_M3_Colab_Run.ipynb`](notebooks/A3_M3_Colab_Run
 ## 10. AI usage disclosure
 
 ChatGPT generated the pipeline code, tests and Colab notebook, drafted report Parts 1–2 and drafted the error-cause labels. Claude integrated and verified the code and results, wrote the M2 draft, report Part 3, slides, video script and this page, and finalized the error labels. Antigravity/Gemini supported the M1 EDA and proposal. The team executed all experiments and is responsible for the submission. Details: [AI_USAGE.md](AI_USAGE.md).
+
+## 11. Team contributions
+
+| Member | Contributions |
+|---|---|
+| Trần Gia Lâm (Leader) | Planned the A3 study and experimental design; ran feature extraction, training, evaluation and analysis on Colab; directed and checked the AI-assisted code integration and result verification; wrote and verified report Part 3; reviewed the error taxonomy; presents slides 1–6 |
+| Nguyễn Hữu Cầu (Member) | M1 EDA and dataset proposal; maintains the GitHub repository and Pages site; reviewed report Parts 1–2, the slides and the model card; presents slides 7–12; submits the report on LMS |

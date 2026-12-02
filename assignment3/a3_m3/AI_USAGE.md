@@ -4,7 +4,7 @@
 
 | Field | Antigravity / Gemini | ChatGPT | Claude (Opus 5.5, claude.ai) |
 |---|---|---|---|
-| Human user | Group G-M10 | Nguyễn Hữu Cầu | Nguyễn Hữu Cầu |
+| Human user | Group G-M10 | Trần Gia Lâm | Trần Gia Lâm |
 | Stage | M1 proposal | Phase 0 code; drafting (M3) | Planning, integration, verification, M2/M3 writing |
 | Purpose | EDA notebook and proposal text (as recorded in [the M1 page](../a3_m1/assignment3.md)) | Generate the `a3_m3` package, CLI, configs, tests and Colab notebook; draft report Parts 1–2, slide outline, video notes, model card, Gradio demo; draft the 50 error-cause labels; push the bundles to GitHub | Write the experiment plan; integrate the code; fix the notebook plotting backend (`4ad9d5f`); verify extraction and result receipts; write the M2 page and PDF, report Part 3, slides, video script, this page and the A3 web page; finalize error labels |
 | Affected material | `assignment3/a3_m1/` | `assignment3/a3_m3/a3/`, `run_a3.py`, `configs/`, `tests/`, `notebooks/`, `output/latex/part1_part2.tex` (edited by Claude), `demo/`, `docs/MODEL_CARD.md`, `results/error_review_labeled.csv` | `assignment3/a3_m2/`, `output/latex/part3.tex`, `output/presentation/`, `docs/VIDEO_SCRIPT_VI.md`, `assignment3-final.md`, landing-page edits |
