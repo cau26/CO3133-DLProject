@@ -91,12 +91,6 @@ python run_a3.py report   --repo ../.. --state <state_dir>
 
 The Colab notebook [`A3_M3_Colab_Run.ipynb`](../a3_m3/notebooks/A3_M3_Colab_Run.ipynb) runs the same stages. `results/evaluation_metrics.json` records the commit, split hashes, seeds, GPU and library versions; the SHA-256 of `results/tables/metrics_by_seed.csv` (`624a5260…`) matches its `table_sha256`.
 
-## 9. AI usage disclosure (M2)
+## 9. AI usage disclosure
 
-| Tool | Stage | Purpose | Verification |
-|---|---|---|---|
-| ChatGPT | Pipeline code and tests (Phase 0); draft text | Generated the `a3_m3` package, tests and notebook; drafted report sections | Team ran tests (15 passed) and the Colab smoke test; numbers checked against output tables |
-| Claude | Integration and M2 write-up | Integrated the code into the repo, fixed the notebook matplotlib backend, verified extraction and result tables, drafted this page and the PDF | Every number traced to `results/` files; table hash checked |
-| Antigravity / Gemini | M1 | EDA notebook and proposal (see M1 page) | As recorded in M1 |
-
-The team reviewed all AI-assisted content and is responsible for it. Full details: [AI_USAGE.md](../../AI_USAGE.md).
+AI tools assisted with ideation, code development, error analysis, report writing and slide preparation; the team ran all experiments and is responsible for the submitted work.

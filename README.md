@@ -97,14 +97,14 @@ The final study compares Linear, MLP, CNN, GRU and Transformer. The original off
 - [Final study](assignment3/a3_m3/assignment3-final.md)
 - [Report PDF](assignment3/a3_m3/output/pdf/G-M10_A3_Report.pdf) · [Slides PDF](assignment3/a3_m3/output/presentation/G-M10_A3_Slides.pdf)
 - [Vietnamese presentation script](assignment3/a3_m3/docs/a3_submission/VIDEO_SCRIPT_VI.md)
-- [Presentation video (YouTube)](https://youtu.be/6ezD2ynau5A) (Title: `CO3133-Semester-261 - Group G-M10 - Assignment 3`)
+- [Presentation video (YouTube)](https://www.youtube.com/watch?v=JOoHR_bt4Ss) (Title: `CO3133-Semester-261 - Group G-M10 - Assignment 3`)
 - [Experiment code](assignment3/a3_m3/) · [Colab notebook](assignment3/a3_m3/notebooks/A3_M3_Colab_Run.ipynb)
 
 ---
 
 ## AI Usage Disclosure
 
-AI assisted LaTeX writing and pipeline development. See [AI_USAGE.md](AI_USAGE.md).
+AI tools assisted with ideation, code development, error analysis, report writing and slide preparation; the team ran all experiments and is responsible for the submitted work. See [AI_USAGE.md](AI_USAGE.md).
 
 ## Submission
 

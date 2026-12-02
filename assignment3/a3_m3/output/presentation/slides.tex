@@ -1,0 +1,187 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese,english]{babel}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{../latex/figures/}{../../../a3_m1/outputs/a3_eda/figures/}}
+\newcommand{\hl}[1]{\textbf{\color{blue!60!black}#1}}
+
+\title{Gated Image--Title Fusion for Food Classification}
+\subtitle{CO3133 Deep Learning and Its Applications -- Assignment 3 (Multimodal)}
+\author{Group G-M10: Trần Gia Lâm (2352670) \and Nguyễn Hữu Cầu (2352129)}
+\institute{HCMUT, VNU-HCM \quad Instructor: Lê Thành Sách}
+\date{December 2026}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Problem}
+\begin{itemize}
+\item Input: one recipe-page \hl{photo} + its English \hl{title}. Output: one of \hl{101 dishes}.
+\item Same setting as categorizing food-delivery or e-commerce listings: image + listing title $\to$ category.
+\item Questions: Which modality carries the signal? Does fusion help? Which fusion? What happens when one input is missing?
+\item Primary metric: \hl{macro-F1} over 101 classes (also top-1, top-5).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Data: UPMC Food-101}
+\begin{columns}
+\column{.5\linewidth}
+\begin{itemize}
+\item 86,768 valid pairs; 0 corrupt images, 0 empty titles.
+\item Train 52,068 / Val 13,017 (grouped by exact + near-duplicate clusters, 0 overlap) / Test 21,683.
+\item 72.1\% of titles contain the class name; many titles are blog names.
+\item \hl{Clean test}: remove 2,712 test images duplicated in train $\to$ 18,971.
+\end{itemize}
+\column{.5\linewidth}
+\includegraphics[width=\linewidth]{sample_pairs_preview.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Pipeline and models}
+\small
+Paired data $\to$ preprocessing $\to$ \hl{frozen} ConvNeXt-Tiny (image, 768-d) + DistilBERT mean-pool (title, 768-d) $\to$ cached features $\to$ head $\to$ prediction
+\vspace{4pt}
+\begin{tabular}{@{}lll@{}}\toprule
+Model & Role & Head\\\midrule
+\texttt{img\_mlp} & Unimodal A & LN $\to$ 512 $\to$ 101\\
+\texttt{txt\_mlp} & Unimodal B & LN $\to$ 512 $\to$ 101\\
+\texttt{concat\_mlp} & Simple fusion & $[v;t]$ 1536 $\to$ 512 $\to$ 101\\
+\texttt{late\_avg} & Late fusion & mean of the two softmax outputs\\
+\texttt{gmu} & \hl{Improved fusion} & $z=\sigma(W[h_v;h_t])$, $h=z h_v+(1-z)h_t$\\\bottomrule
+\end{tabular}
+\vspace{4pt}
+\begin{itemize}
+\item GMU adds \hl{modality dropout} ($p=0.15$, learned missing vector) and \hl{auxiliary losses} ($0.2$ each).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Experimental setup}
+\begin{itemize}
+\item AdamW, batch 512, $\le$30 epochs, warmup + cosine, label smoothing 0.1, early stopping on val macro-F1.
+\item Seeds 42/43/44 for every model; mean $\pm$ SD.
+\item Selection on validation only: text pooling (mean $>$ CLS by 5.4 pts), lr and dropout grid.
+\item Plan locked, then official test scored \hl{once}. Paired tests: exact McNemar + bootstrap 95\% CI.
+\item Extraction on L4: 139 s for all 86,768 pairs; each head trains in $<$20 s on T4.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Main results (test macro-F1, 3 seeds)}
+\centering
+\begin{tabular}{@{}lccc@{}}\toprule
+Model & Val & Test & Clean test\\\midrule
+\texttt{img\_mlp} & .619 & .642 & .616\\
+\texttt{txt\_mlp} & .832 & .833 & .833\\
+\texttt{concat\_mlp} & .892 & .898 & .896\\
+\texttt{late\_avg} & .907 & .909 & .905\\
+\texttt{gmu} & \hl{.914} & \hl{.919} & \hl{.917}\\\bottomrule
+\end{tabular}
+\vspace{6pt}
+\begin{itemize}
+\item GMU: \hl{+8.62} pts over text, \hl{+2.09} over concat; all seeds agree.
+\item vs concat: McNemar $p=2\times10^{-43}$, $\Delta$F1 +1.98 [+1.71, +2.27].
+\item Duplicates inflate the image model by 2.6 pts; fusion conclusions unchanged.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ablations and missing modality}
+\begin{columns}
+\column{.48\linewidth}
+\small GMU minus variant (test, pts)
+\begin{tabular}{@{}lc@{}}\toprule
+No modality dropout & +0.60\\
+No gate & +0.62\\
+No auxiliary loss & +0.18 $\pm$ 0.33\\\bottomrule
+\end{tabular}
+\vspace{4pt}
+\begin{itemize}\small
+\item Dropout and gate each help; aux loss: no reliable effect.
+\item Two-branch design alone explains about 2/3 of GMU's gain over concat.
+\end{itemize}
+\column{.5\linewidth}
+\small Test macro-F1 with one input removed
+\begin{tabular}{@{}lcc@{}}\toprule
+ & No image & No title\\\midrule
+concat & .809 & .516\\
+GMU & \hl{.826} & \hl{.620}\\
+specialist & .833 & .642\\\bottomrule
+\end{tabular}
+\vspace{4pt}
+\begin{itemize}\small
+\item Without the title, concat collapses; GMU keeps 10.4 pts more.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Modality interaction: support vs conflict}
+\centering\small
+\begin{tabular}{@{}lrcccc@{}}\toprule
+Group (test, seed 42) & Share & Late & Concat & GMU & image gate $z$\\\midrule
+Both experts correct & 54.0\% & 1.000 & .997 & .998 & .36\\
+Only image correct & 10.1\% & .922 & .735 & .823 & \hl{.55}\\
+Only title correct & 29.4\% & .938 & .929 & \hl{.962} & .34\\
+Both wrong & 6.5\% & .032 & .190 & \hl{.199} & .51\\\bottomrule
+\end{tabular}
+\begin{itemize}
+\item Conflict groups (39.5\%) decide the ranking; concat defers to the title.
+\item GMU shifts its gate toward the image exactly when only the image is right.
+\item Strong conflicts (1,195): GMU 91.6\% correct vs concat 85.4\%.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Conflicts resolved by GMU}
+\centering
+\includegraphics[height=.82\textheight]{conflict_corrected.jpg}
+\end{frame}
+
+\begin{frame}{Error analysis}
+\begin{columns}
+\column{.5\linewidth}
+\small 50 random GMU errors
+\begin{tabular}{@{}lr@{}}\toprule
+Uninformative title & 44\%\\
+Misleading title & 26\%\\
+Ambiguous / noisy image & 12\%\\
+Visual confusion & 10\%\\
+Duplicate related, other & 8\%\\\bottomrule
+\end{tabular}
+\begin{itemize}\small
+\item Title without the dish name: accuracy 98.2\% $\to$ 75.2\%.
+\item Top confusions: tuna $\to$ beef tartare (19), sushi $\to$ sashimi (14), gyoza $\to$ dumplings (10).
+\end{itemize}
+\column{.5\linewidth}
+\includegraphics[width=\linewidth]{gmu_errors.jpg}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Compute cost}
+\begin{columns}
+\column{.5\linewidth}
+\begin{itemize}
+\item Frozen encoders: 94.2M params; heads 0.08--1.73M.
+\item GMU checkpoint 6.9 MB, trains in 19.6 s.
+\item End-to-end latency: GMU 54.8 ms CPU, 20.0 ms GPU (batch 1) -- same as concat; the gate is free.
+\item Image decoding dominates batched GPU time.
+\end{itemize}
+\column{.5\linewidth}
+\includegraphics[width=\linewidth]{f1_latency_params.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Conclusion}
+\begin{itemize}
+\item Title carries most signal, but the image adds \hl{8.6 pts} on top: the task is truly multimodal.
+\item How to fuse matters: concat +6.5, late averaging +7.6, \hl{GMU +8.6}.
+\item GMU is robust to a missing title (0.620 vs 0.516) at no extra latency.
+\item Limitations: frozen pooled encoders, English recipe pages, label noise ($\ge$16\% of sampled errors).
+\item Next: fine-tune the image encoder, token-level cross-attention, noisy merchant titles.
+\end{itemize}
+\vspace{6pt}
+\small Code, results and report: \texttt{github.com/cau26/CO3133-DLProject} (assignment3)
+\end{frame}
+\end{document}
