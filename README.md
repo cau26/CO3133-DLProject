@@ -19,7 +19,7 @@ Course projects by Group G-M10, Semester 261, at Ho Chi Minh City University of 
 |---|---|---|---|
 | A1 | Fashion-MNIST classification and RGB extension | Five-model study, matched follow-up and recorded RGB audit completed | [Final](assignment1/a1_m2/assignment1-final.md) · [M1 archive](assignment1/a1_m1/assignment1.md) |
 | A2 | PASCAL VOC 2007 object detection | Final report, slides and video submitted | [Final](assignment2/a2_m3/assignment2-final.md) · [M2 draft](assignment2/a2_m2/assignment2.md) · [M1 proposal](assignment2/a2_m1/assignment2.md) |
-| A3 | Image–title classification on UPMC Food-101 | M2 draft with unimodal and simple-fusion results; M3 final in progress | [M2 draft](assignment3/a3_m2/assignment3-draft.md) · [M1 proposal](assignment3/a3_m1/assignment3.md) |
+| A3 | Image–title classification on UPMC Food-101 | Final report, slides and video submitted | [Final](assignment3/a3_m3/assignment3-final.md) · [M2 draft](assignment3/a3_m2/assignment3-draft.md) · [M1 proposal](assignment3/a3_m1/assignment3.md) |
 
 ## Assignment 1 - M2 Final
 
@@ -36,8 +36,11 @@ The final study compares Linear, MLP, CNN, GRU and Transformer. The original off
 
 ## Assignment 3 - Multimodal Learning
 
-**Task:** classify a recipe page into one of 101 dishes from its photo and English title (UPMC Food-101, 86,768 pairs).
+**Task:** classify a recipe page into one of 101 dishes from its photo and English title (UPMC Food-101, 86,768 pairs). A Gated Multimodal Unit reaches 0.9188 test macro-F1, 8.62 points above the best single modality and 2.09 above concatenation.
 
+- [M3 final study](assignment3/a3_m3/assignment3-final.md) · [Report PDF](assignment3/a3_m3/output/pdf/G-M10_A3_Report.pdf) · [Slides PDF](assignment3/a3_m3/output/presentation/G-M10_A3_Slides.pdf)
+- [Presentation video (YouTube)](@@VIDEO_URL@@) (Title: `CO3133-Semester-261 - Group G-M10 - Assignment 3`)
+- [Results and figures](assignment3/a3_m3/results/) · [A3 AI usage](assignment3/a3_m3/AI_USAGE.md)
 - [M2 draft](assignment3/a3_m2/assignment3-draft.md) · [Draft PDF](assignment3/a3_m2/G-M10_A3_Draft.pdf) · [Result tables](assignment3/a3_m2/results/)
 - [M1 dataset proposal](assignment3/a3_m1/assignment3.md) · [Proposal PDF](assignment3/a3_m1/G-M10_A3_Proposal.pdf)
 - [Experiment code](assignment3/a3_m3/) · [Colab notebook](assignment3/a3_m3/notebooks/A3_M3_Colab_Run.ipynb)
@@ -151,7 +154,13 @@ Fashion-MNIST is downloaded automatically. Keep `outputs/a1_t4/` as the recorded
 
 ## AI Usage Disclosure
 
-AI assisted LaTeX writing and pipeline development.
+| Assignment | Tools | Purpose | Verification |
+|---|---|---|---|
+| A1 | AI coding assistant (Codex) and AI writing assistance | Pipeline development, LaTeX writing | Team ran the Colab pipeline and checked numbers against `outputs/a1_t4/` |
+| A2 | Google Antigravity, ChatGPT, Claude | Official-test pipeline extension, report, slides, script | Team ran the L4 notebook and verified all official-test numbers |
+| A3 | Antigravity/Gemini, ChatGPT, Claude | EDA and proposal; pipeline code and tests; integration and verification; reports, slides, script, error-cause labels | Tests and smoke run before the full run; every number traced to the locked result tables |
+
+Per-tool details (user, stage, prompts, verification, responsibility): [AI_USAGE.md](AI_USAGE.md) · [A2](assignment2/a2_m3/AI_USAGE.md) · [A3](assignment3/a3_m3/AI_USAGE.md). The group takes full responsibility for all submitted work.
 
 ## Submission
 
