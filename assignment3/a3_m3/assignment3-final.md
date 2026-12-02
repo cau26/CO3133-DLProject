@@ -112,7 +112,7 @@ python run_a3.py report   --repo ../.. --work <work_dir> --state <state_dir>
 python run_a3.py analyze  --repo ../.. --work <work_dir> --state <state_dir> --device cuda
 ```
 
-The Colab notebook [`notebooks/A3_M3_Colab_Run.ipynb`](notebooks/A3_M3_Colab_Run.ipynb) runs the same stages. Configurations: [`configs/`](configs/). Seeds: 42, 43, 44. Run ID `full-a3b7e3cf4f4b94691e93`, commit `4ad9d5f`; [`results/evaluation_metrics.json`](results/evaluation_metrics.json) records split hashes, GPU and library versions, and [`results/selection.json`](results/selection.json) lists the selected configuration and checkpoint key of every final run. Encoders are public pretrained weights; trained heads are reproduced by `train` in under 20 s each, and the team keeps the original checkpoints on Google Drive.
+The Colab notebook [`notebooks/A3_M3_Colab_Run.ipynb`](notebooks/A3_M3_Colab_Run.ipynb) runs the same stages. Configurations: [`configs/`](configs/). Seeds: 42, 43, 44. Run ID `full-a3b7e3cf4f4b94691e93`, commit `4ad9d5f`; [`results/evaluation_metrics.json`](results/evaluation_metrics.json) records split hashes, GPU and library versions, and [`results/selection.json`](results/selection.json) lists the selected configuration and checkpoint key of every final run. Encoders are public pretrained weights. The selected GMU head (seed 42, 6.9 MB) is committed in [`artifacts/runs/ccd7a6f39eac75d6ac/`](artifacts/runs/ccd7a6f39eac75d6ac/) with its metadata; it powers the Gradio demo in [`demo/`](demo/). Other heads are reproduced by `train` in under 20 s each, and the team keeps all original checkpoints on Google Drive.
 
 ## 10. AI usage disclosure
 
